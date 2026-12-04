@@ -6,6 +6,6 @@ Description: A music player for iOS 5.1. It plays MP3, AAC, ALAC, FLAC, Opus, an
 Maintainer: Stiven Gjekaj <stivenagostingjekaj@gmail.com>
 Author: Stiven Gjekaj <stivenagostingjekaj@gmail.com>
 Section: Multimedia
-Depends: firmware (>= 5.1)
+Depends: firmware (>= 5.1), ldid
 Homepage: https://github.com/Stiven-Gjekaj/Groovelet
 Icon: file:///Applications/Groovelet.app/Icon@2x.png

@@ -3,10 +3,9 @@
 
 #import <Foundation/Foundation.h>
 
-// Media/Groovelet in the home directory. The music is here.
-// The app is in /Applications, so its home directory is /var/mobile, which
-// all such apps share. /var/mobile/Media is the root of AFC, so a computer
-// copies files into this directory over USB with no jailbreak tool.
+// /var/mobile/Media/Groovelet is the import and upload directory. The shared
+// Media tree remains stable when iOS 10 gives an /Applications app a private
+// data container. A jailbreak entitlement grants access to this tree.
 NSString *GLMusicDirectory(void);
 // The root of selectable music folders. Track paths are relative to this.
 NSString *GLMediaDirectory(void);

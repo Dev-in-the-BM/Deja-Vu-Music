@@ -31,6 +31,7 @@
 - (BOOL)isTabBarSettingsVisible;
 - (void)tabBarSettingsDidClose;
 - (void)applyPendingTabRebuild;
+- (BOOL)handleOpenURL:(NSURL *)url;
 @end
 
 @implementation GLAppDelegate
@@ -181,8 +182,18 @@
     [self pushMoreWithScreen:nil animated:YES];
 }
 
+- (BOOL)application:(UIApplication *)application openURL:(NSURL *)url options:(NSDictionary *)options {
+    return [self handleOpenURL:url];
+}
+
+// Keep the iOS 5.1 delegate entry point while sharing URL handling with the
+// iOS 9+ callback above.
 - (BOOL)application:(UIApplication *)application openURL:(NSURL *)url sourceApplication:(NSString *)sourceApplication
          annotation:(id)annotation {
+    return [self handleOpenURL:url];
+}
+
+- (BOOL)handleOpenURL:(NSURL *)url {
     GLLog(@"link %@", url);
     if (url.isFileURL) return [self importFile:url];
     if (GLHandleDebugLink(url, self.tabs)) return YES;

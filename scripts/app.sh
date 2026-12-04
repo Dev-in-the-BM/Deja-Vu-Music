@@ -28,6 +28,7 @@ cat "$ROOT/build/app-build.log" >&2
 [ -f "$APP/Groovelet" ]
 
 cp "$ROOT/resources/Info.plist" "$APP/Info.plist"
+cp "$ROOT/resources/Groovelet.entitlements.plist" "$APP/"
 cp "$ROOT"/resources/*.png "$APP/" 2>/dev/null || true
 cp "$ROOT"/resources/*.ttf "$APP/" 2>/dev/null || true
 cp "$ROOT"/licenses/*.txt "$APP/"

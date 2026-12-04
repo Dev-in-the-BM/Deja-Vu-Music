@@ -13,7 +13,7 @@ ssh "$DEVICE" 'killall Groovelet >/dev/null 2>&1; rm -rf /Applications/Groovelet
 # COPYFILE_DISABLE stops macOS tar from adding "._" files.
 COPYFILE_DISABLE=1 tar --no-xattrs -C "$ROOT/build" -cf - Groovelet.app | ssh "$DEVICE" 'tar -C /Applications -xf -'
 # uicache must run as the mobile user, so that SpringBoard sees the new icon.
-ssh "$DEVICE" 'cd /Applications/Groovelet.app && for f in *.dylib; do [ -f "$f" ] && ldid -S "$f"; done; ldid -S Groovelet &&
+ssh "$DEVICE" 'cd /Applications/Groovelet.app && for f in *.dylib; do [ -f "$f" ] && ldid -S "$f"; done; ldid -SGroovelet.entitlements.plist Groovelet &&
     chown -R root:admin /Applications/Groovelet.app &&
     chmod 755 Groovelet &&
     su mobile -c uicache'

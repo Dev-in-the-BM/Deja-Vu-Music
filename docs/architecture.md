@@ -34,10 +34,13 @@ selected folders under Media -> scan -> tag reader -> SQLite index -> lists
 ```
 
 1. **Scan.** `GLScanner` walks only the folders selected in Settings under
-   `/var/mobile/Media`. Track paths are relative to `Media`; the default root
-   is `Groovelet`. It compares file size and modification time, and reads only
-   new and changed files. Import and Wi-Fi upload still write to
-   `Media/Groovelet`.
+   `/var/mobile/Media`. `GLPaths` uses this shared Media root explicitly because
+   iOS 10 can give an app installed in `/Applications` a private data-container
+   home. The package signs with `com.apple.private.security.no-container` so
+   the app can access the shared Media tree. Track paths are relative to
+   `Media`; the default root is `Groovelet`. It compares file size and
+   modification time, and reads only new and changed files. Import and Wi-Fi
+   upload still write to `Media/Groovelet`.
    Schema migration 4 moves existing indexed paths under the `Groovelet/`
    prefix so old tracks, playlists, and saved queues continue to resolve.
    A scan treats the chosen roots as the whole library: deselected roots are

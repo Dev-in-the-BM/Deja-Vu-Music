@@ -7,7 +7,17 @@ void GLSetRootDirectory(NSString *directory) {
 }
 
 static NSString *GLRoot(void) {
-    return gRoot ?: NSHomeDirectory();
+    // On these jailbroken /Applications installs the app's writable storage
+    // belongs under /var/mobile. NSHomeDirectory() may instead be an iOS 10
+    // container path, which changes when the no-container entitlement is used.
+    return gRoot ?: @"/var/mobile";
+}
+
+// On iOS 10, even an app installed in /Applications can receive a per-app
+// container as its home directory. Music belongs in AFC's shared Media tree,
+// not in that private container. Tests override both roots with GLSetRootDirectory.
+static NSString *GLMediaRoot(void) {
+    return GLRoot();
 }
 
 static NSString *GLMakeDirectory(NSString *path) {
@@ -16,11 +26,11 @@ static NSString *GLMakeDirectory(NSString *path) {
 }
 
 NSString *GLMusicDirectory(void) {
-    return GLMakeDirectory([GLRoot() stringByAppendingPathComponent:@"Media/Groovelet"]);
+    return GLMakeDirectory([GLMediaRoot() stringByAppendingPathComponent:@"Media/Groovelet"]);
 }
 
 NSString *GLMediaDirectory(void) {
-    return GLMakeDirectory([GLRoot() stringByAppendingPathComponent:@"Media"]);
+    return GLMakeDirectory([GLMediaRoot() stringByAppendingPathComponent:@"Media"]);
 }
 
 NSString *GLSupportDirectory(void) {
