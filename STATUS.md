@@ -36,10 +36,12 @@ one. Broader iOS 10 playback, import, route, and upload checks remain pending.
 
 ## Device and build context
 
-The previously recorded device is an iPod touch 3,1 on iOS 5.1.1. The prior
-status notes that the app was installed there but had not yet received a full
-manual launch/touch check. Core tests passed there previously; that result
-does not cover the new URL callback or iOS 10.
+The iPod touch 3,1 on iOS 5.1.1 received the corrected package on 2026-12-03.
+The package manager reports `install ok installed`; the app launched, scanned
+146 files/tracks, displayed the Folders and Music views, and started playback
+from the library. This confirms the iOS 5.1.1 launch, browsing, and playback
+smoke check after the compatibility changes. It does not cover the remaining
+iOS 10 checks below.
 
 Build and install instructions are in `docs/ios-5.1-backport.md`. The active
 compatibility checklist is in `TASKS.md`; existing device verification notes

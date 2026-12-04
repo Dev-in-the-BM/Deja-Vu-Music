@@ -15,7 +15,7 @@
 - [x] Install and launch on the iPhone 5c running iOS 10.3.3.
 - [ ] Exercise incoming file imports, `groovelet://` links, playback, lock-screen
   controls, route changes, and upload on iOS 10.
-- [ ] Recheck launch, library browsing, and playback on iOS 5.1 after changes.
+- [x] Recheck launch, library browsing, and playback on iOS 5.1 after changes.
 - [ ] Confirm that the folder picker shows directories from `/var/mobile/Media`
   on the iPhone 5c and can add one to the library.
 
