@@ -9,5 +9,5 @@ Section: Multimedia
 Depends: firmware (>= 5.1), ldid
 Conflicts: quest.devinthebm.replaymusic, io.github.stivengjekaj.groovelet
 Replaces: quest.devinthebm.replaymusic, io.github.stivengjekaj.groovelet
-Homepage: https://github.com/Dev-in-the-BM/Groovelet-iOs-5
+Homepage: https://github.com/Dev-in-the-BM/Deja-Vu-Music
 Icon: file:///Applications/Deja%20Vu%20Music.app/Icon@2x.png

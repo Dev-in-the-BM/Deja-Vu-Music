@@ -400,7 +400,7 @@ static NSInteger GLAboutSection(void) { return 4; }
     } else if (indexPath.section == GLAboutSection() && indexPath.row == 2) {
         NSString *about = @"Deja Vu Music\nby Dev-in-the-BM\n\n"
                           @"GitHub repository:\n"
-                          @"https://github.com/Dev-in-the-BM/Groovelet-iOs-5\n\n"
+                          @"https://github.com/Dev-in-the-BM/Deja-Vu-Music\n\n"
                           @"This is a fork of Groovelet, originally created by Stiven Gjekaj.\n\n"
                           @"Original author:\n"
                           @"https://github.com/Stiven-Gjekaj\n\n"
