@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 568" width="320" height="568">
+  <defs>
+    <clipPath id="launch-icon-clip">
+      <rect x="108" y="200" width="104" height="104" rx="17" ry="17"/>
+    </clipPath>
+  </defs>
+  <rect width="320" height="568" fill="#101116"/>
+  <image href="brand/dejavu-music-icon.png" x="108" y="200" width="104" height="104"
+         clip-path="url(#launch-icon-clip)"/>
+  <text x="160" y="342" text-anchor="middle" fill="#F5F7FB"
+        font-family="sans-serif" font-size="13" font-weight="600" letter-spacing="2">DEJA VU MUSIC</text>
+</svg>

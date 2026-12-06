@@ -33,7 +33,8 @@ Settings, defaulting to Light and applying the palette throughout the app. The
 accent now uses Apple's standard iOS blue in both modern and legacy profiles.
 Other legacy colors remain intact. Library rows have more spacing and semibold
 titles; Songs shows artist only as its secondary line and hides duration on
-modern systems. High-use actions use icon-and-label buttons.
+modern systems. The alphabet index uses the theme's muted secondary-text gray
+across lists. High-use actions use icon-and-label buttons.
 
 The latest Now Playing layout reduces album artwork to about 200 points on the
 iPhone 5c, keeps Previous/Play/Next as the primary row, and places Shuffle,
@@ -48,6 +49,14 @@ icon uses the blue repeat-record mark with a counterclockwise arrow in
 `assets/brand/dejavu-music-icon.png`.
 The sleep timer stays under More. The queue keeps its reorder handle
 continuously available while long-press handles removal.
+
+The old Groovelet artwork in the app bundle has been replaced: icons, launch
+images, and fallback album art now use the Deja Vu Music icon. `scripts/icons.sh`
+regenerates these resources, including the 4-inch launch image. The modern Now
+Playing artist and album labels have been moved closer to the song title; the
+layout change has not yet been checked on-device.
+The splash icon now has rounded corners, the shared search-field text boxes use
+rounded corners, and the Now Playing heading text is hidden.
 
 The Deja Vu Music app and Cydia package build with the existing iOS 9.3 SDK and
 armv7 toolchain as version 1.0.5, package `quest.devinthebm.dejavu.music`, and
@@ -84,8 +93,10 @@ install script now requires `ldid` and signs bundled dylibs and the main app
 before running `uicache`; the package declares `ldid` as a dependency. The
 corrected Groovelet deb was reinstalled on the iPhone, `ldid -e` succeeded, and
 the owner confirmed that version opened. Replay Music 1.0.2 was installed on
-2026-12-05 and its signature check passed. Deja Vu Music 1.0.5 is the current
-install; launch confirmation for that build remains pending above.
+2026-12-05 and its signature check passed. On 2026-12-05, the updated Deja Vu
+Music 1.0.5 app was rebuilt and installed on the iPhone 5,3 (iOS 10.3.3) via
+the USB `ipod` SSH alias; the install script signed it and ran `uicache`
+successfully. Launch confirmation for this build remains pending.
 
 The folder picker initially enumerated the app's sandbox container instead of
 the phone's shared `/var/mobile/Media`. The app log showed a zero-file scan,

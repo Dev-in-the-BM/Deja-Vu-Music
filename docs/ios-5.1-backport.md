@@ -54,26 +54,57 @@ links macOS Foundation/CoreGraphics/ImageIO frameworks.
 
 ## Install over USB
 
-The tested SSH setup uses the SSH alias `ipod` (`root@127.0.0.1`, port 2222)
-and a USB tunnel. Confirm the device is connected and get its UDID:
+The SSH alias `ipod` is a workstation-local name for the USB-forwarded SSH
+endpoint (`root@127.0.0.1`, port 2222); it does not identify the physical
+device. In the 2026-12-05 audio investigation, this alias reached an iPhone
+5,3 running iOS 10.3.3. That is separate from the iPod touch 3,1 check recorded
+below. Verify the attached hardware after connecting:
 
 ```sh
 idevice_id -l
 ```
 
-Start the tunnel using that UDID and leave it running. If port 2222 is already
-in use, a tunnel may already be running; test `ssh ipod` before starting a
-second one.
+Choose the UDID for the intended device from the list. Start the USB tunnel
+with that UDID and leave `iproxy` running in its terminal. If port 2222 is
+already in use, inspect the listener before starting another tunnel; it may
+already be forwarding a device:
+
+```sh
+lsof -nP -iTCP:2222 -sTCP:LISTEN
+```
+
+If no tunnel is listening, start one and keep it running:
 
 ```sh
 iproxy 2222 22 -u DEVICE_UDID
+```
+
+From another terminal, connect and verify which device answered:
+
+```sh
 ssh ipod 'uname -a'
 ```
 
+Check the `uname` output to confirm the model and iOS version. The `ipod` alias
+may point to a different device on another workstation. On the workstation
+used for the 2026-12-05 audio investigation, `iphone4s` did not resolve and
+`ipod` was the working USB alias.
+
+If SSH reports that the host key changed, stop and verify the device and
+fingerprint through a trusted channel. After confirming the change, remove only
+the stale entry for this forwarded endpoint and reconnect:
+
+```sh
+ssh-keygen -f ~/.ssh/known_hosts -R '[127.0.0.1]:2222'
+ssh ipod 'uname -a'
+```
+
+Do not disable SSH host-key checking to work around a mismatch.
+
 Install using the existing tunnel and toolchain. `IOS_DEVICE` selects the SSH
-alias; its default remains `iphone4s` for existing setups. The install script
-builds, copies, signs with on-device `ldid`, fixes ownership/mode, and runs
-`uicache` as mobile:
+alias; the script defaults to `iphone4s`, while this workstation uses `ipod`
+for its USB-forwarded endpoint. The install script builds, copies, signs with
+on-device `ldid`, fixes ownership/mode, and runs `uicache` as mobile:
 
 ```sh
 IOS_LD="$PWD/build/apple-toolchain/bin/x86_64-apple-darwin13.4.0-ld" \

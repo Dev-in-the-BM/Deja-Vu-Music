@@ -37,7 +37,14 @@
 - [x] Refresh Now Playing and mini-player colors when Light/Dark changes.
 - [x] Use Apple's standard iOS blue accent and rename the app and package to
   Deja Vu Music (`quest.devinthebm.dejavu.music`), retaining old URL links.
-- [x] Redesign the app icon and include legacy and modern iPhone icon sizes.
+- [x] Replace Groovelet icon, launch, and fallback-art assets with Deja Vu Music
+  branding for legacy and modern iOS.
+- [x] Tighten the Now Playing title-to-metadata spacing.
+- [x] Use a muted gray for alphabet section indexes across library lists.
+- [x] Draw main Previous/Next as a single triangle with a stop bar; keep the
+  optional 7-second controls as double triangles.
+- [x] Round the splash icon and library search fields; remove the Now Playing
+  header text.
 - [x] Simplify the modern queue rows, keep reordering available at all times,
   and move removal into a long-press action.
 - [x] Reduce repeated metadata and improve search spacing on library lists.

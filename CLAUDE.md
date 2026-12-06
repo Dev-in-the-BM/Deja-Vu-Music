@@ -41,6 +41,11 @@ bundle/package ID `quest.devinthebm.dejavu.music` is installed on the iPhone 5c;
 visual confirmation is pending. See
 `STATUS.md` and `TASKS.md` for the exact state.
 
+`assets/brand/dejavu-music-icon.png` is the current icon source. Regenerate the
+legacy and modern app icons, launch images, and no-art cover with
+`scripts/icons.sh`; it writes the generated PNGs under `resources/`. The modern
+Now Playing layout keeps the artist and album buttons close beneath the title.
+
 ## Compatibility policy
 
 - Preserve iOS 5.1 support unless the project owner changes that requirement.

@@ -7,8 +7,11 @@ set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 rsvg-convert -w 57 -h 57 "$ROOT/assets/brand/icon-ios6.svg" -o "$ROOT/resources/Icon.png"
 rsvg-convert -w 114 -h 114 "$ROOT/assets/brand/icon-ios6.svg" -o "$ROOT/resources/Icon@2x.png"
+rsvg-convert -w 60 -h 60 "$ROOT/assets/brand/icon.svg" -o "$ROOT/resources/Icon-60.png"
+rsvg-convert -w 120 -h 120 "$ROOT/assets/brand/icon.svg" -o "$ROOT/resources/Icon-60@2x.png"
 rsvg-convert -w 320 -h 480 "$ROOT/assets/launch.svg" -o "$ROOT/resources/Default.png"
 rsvg-convert -w 640 -h 960 "$ROOT/assets/launch.svg" -o "$ROOT/resources/Default@2x.png"
+rsvg-convert -w 640 -h 1136 "$ROOT/assets/launch-568h.svg" -o "$ROOT/resources/Default-568h@2x.png"
 
 # The tab bar icons. iOS 6 uses only their alpha channel.
 for name in artists albums songs folders playlists search more; do

@@ -43,14 +43,14 @@ static void GLDrawIcon(GLIcon icon) {
         case GLIconNext:
         case GLIconPrevious: {
             BOOL next = icon == GLIconNext;
-            CGFloat direction = next ? 1 : -1;
-            CGFloat x = next ? 2 : 22;
-            GLAppendRoundedTriangle(path, CGPointMake(x, 4), CGPointMake(x + direction * 9, 12),
-                                    CGPointMake(x, 20), 1.6);
-            x += direction * 10;
-            GLAppendRoundedTriangle(path, CGPointMake(x, 4), CGPointMake(x + direction * 9, 12),
-                                    CGPointMake(x, 20), 1.6);
+            CGFloat tip = next ? 17 : 7;
+            CGFloat base = next ? 2 : 22;
+            GLAppendRoundedTriangle(path, CGPointMake(base, 4), CGPointMake(tip, 12),
+                                    CGPointMake(base, 20), 1.6);
             [path fill];
+            CGFloat barX = next ? 19 : 2;
+            [[UIBezierPath bezierPathWithRoundedRect:CGRectMake(barX, 4, 3, 16)
+                                         cornerRadius:1.2] fill];
             return;
         }
         case GLIconShuffle:
