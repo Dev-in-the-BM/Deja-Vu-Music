@@ -86,12 +86,12 @@ of failing while trying to launch it.
 
 ## Current device state
 
-As of 2026-11-11, the app was built and installed on an iPod touch 3,1
+At the time of this historical check (2026-11-11), the app was built and installed on an iPod touch 3,1
 (iOS 5.1.1, armv7) over USB. The installed bundle was signed with `ldid` and
-registered with `uicache`. Songs now has **Shuffle** beside **More** in the
-navigation bar. Source/build/install were verified; manually launching the
-icon and checking the two-button layout and shuffle playback still require a
-touch check on the device.
+registered with `uicache`. At that point Songs had **Shuffle** beside **More**
+in the navigation bar. The later Deja Vu Music layout moved Shuffle into the
+Songs header beside Search. Current package and device verification are tracked
+in [`STATUS.md`](../STATUS.md) and `TASKS.md`.
 
 The package and app outputs are under `build/`, which is ignored and can be
 regenerated. For prior compatibility fixes and investigation history, see

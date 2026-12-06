@@ -28,7 +28,7 @@
 - [x] Use rounded double-triangle seek controls and remove the Play button's
   colored circle.
 - [x] Move AirPlay into Now Playing's More menu and move Songs Shuffle All
-  below the navigation bar into the list header.
+  out of the navigation bar into the list header beside Search.
 - [x] Put the Songs Shuffle button beside a compact Search field and expand
   Search to the full row while editing.
 - [x] Make the Now Playing artist and album names open their library pages.

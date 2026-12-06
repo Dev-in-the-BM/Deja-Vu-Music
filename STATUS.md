@@ -81,9 +81,9 @@ sign it. The executable's `ldid -e` check failed before signing. The post-
 install script now requires `ldid` and signs bundled dylibs and the main app
 before running `uicache`; the package declares `ldid` as a dependency. The
 corrected Groovelet deb was reinstalled on the iPhone, `ldid -e` succeeded, and
-the owner confirmed that version opened. The renamed Replay Music package was
-installed on 2026-12-05 and its signature check passed; launch confirmation for
-that package remains pending.
+the owner confirmed that version opened. Replay Music 1.0.2 was installed on
+2026-12-05 and its signature check passed. Deja Vu Music 1.0.5 is the current
+install; launch confirmation for that build remains pending above.
 
 The folder picker initially enumerated the app's sandbox container instead of
 the phone's shared `/var/mobile/Media`. The app log showed a zero-file scan,

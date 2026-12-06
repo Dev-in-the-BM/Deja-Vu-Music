@@ -5,7 +5,7 @@ music player for jailbroken, 32-bit iPhones and iPods. This checkout keeps the
 iOS 5.1 minimum while improving behavior on newer supported runtimes, including
 iOS 10. It installs as a system app under `/Applications`; package scripts use
 the device's jailbreak tools for signing and registration. Its bundle and
-bundle and package ID is `quest.devinthebm.dejavu.music`; the package replaces
+package ID is `quest.devinthebm.dejavu.music`; the package replaces
 the former `quest.devinthebm.replaymusic` and
 `io.github.stivengjekaj.groovelet` packages.
 

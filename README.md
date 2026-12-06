@@ -1,18 +1,20 @@
 <div align="center">
 
-![Groovelet](assets/brand/wordmark.svg)
+<img src="assets/brand/dejavu-music-icon.png" alt="Deja Vu Music app icon" width="112">
+
+# Deja Vu Music
 
 ### A music player for jailbroken iPhones
 
-_Native UIKit, gapless, light on the A5 chip_
+_Native UIKit, gapless, built for 32-bit iPhones_
 
-![iOS 6](https://img.shields.io/badge/ios_6.1-ffb347?style=for-the-badge&logo=apple&logoColor=111111)
+![iOS 5.1–10](https://img.shields.io/badge/iOS-5.1--10-007aff?style=for-the-badge&logo=apple&logoColor=111111)
 ![armv7](https://img.shields.io/badge/armv7-007aff?style=for-the-badge&logoColor=111111)
 ![Objective-C](https://img.shields.io/badge/objective--c-fb7a86?style=for-the-badge&logoColor=111111)
 ![FFmpeg](https://img.shields.io/badge/ffmpeg_7.1-f472b6?style=for-the-badge&logo=ffmpeg&logoColor=111111)
 ![Cydia](https://img.shields.io/badge/cydia-3a3a3a?style=for-the-badge&logoColor=111111)
 [![MIT licence](https://img.shields.io/badge/mit_licence-fde4ec?style=for-the-badge&logoColor=111111)](LICENSE)
-[![Release](https://img.shields.io/github/v/release/Stiven-Gjekaj/Groovelet?style=for-the-badge&label=release&labelColor=f5f1ec&color=f5f1ec)](https://github.com/Stiven-Gjekaj/Groovelet/releases/latest)
+[![Release](https://img.shields.io/github/v/release/Dev-in-the-BM/Groovelet-iOs-5?style=for-the-badge&label=release&labelColor=f5f1ec&color=f5f1ec)](https://github.com/Dev-in-the-BM/Groovelet-iOs-5/releases/latest)
 [![Ko-fi](https://img.shields.io/badge/ko--fi-support_this_project-ffb347?style=for-the-badge&logo=ko-fi&logoColor=111111)](https://ko-fi.com/stivengjekaj)
 
 <p align="center">
@@ -29,7 +31,7 @@ _Native UIKit, gapless, light on the A5 chip_
 ---
 
 > [!NOTE]
-> **Version 1.0 is out.** It plays MP3, AAC, ALAC, WAV, AIFF, FLAC, Opus,
+> **Deja Vu Music 1.0.5** plays MP3, AAC, ALAC, WAV, AIFF, FLAC, Opus,
 > Vorbis, APE, and WavPack with no gap between the tracks. It has a library
 > of artists, albums, and songs, playlists, ReplayGain, and upload over
 > Wi-Fi. [TODO.md](TODO.md) lists the known problems.
@@ -40,29 +42,30 @@ _Native UIKit, gapless, light on the A5 chip_
 <table>
 <tr>
 <td width="33%" valign="top">
-<img src="assets/screenshots/albums.png" alt="The Albums tab: a grid of album art with the names, and the mini player above the tab bar">
-<p align="center"><i>Your albums</i></p>
+<img src="assets/screenshots/albums.png" alt="Historical Groovelet Albums screen: a grid of album art and names, with the mini player above the tab bar">
+<p align="center"><i>Original Groovelet Albums screen</i></p>
 </td>
 <td width="33%" valign="top">
-<img src="assets/screenshots/player.png" alt="The player: large art on a blurred copy of it, the title and the artist, the scrubber, the controls, and the volume with the AirPlay button">
-<p align="center"><i>The player</i></p>
+<img src="assets/screenshots/player.png" alt="Historical Groovelet player: large art on a blurred copy, title, artist, scrubber, transport controls, volume and AirPlay">
+<p align="center"><i>Original Groovelet player screen</i></p>
 </td>
 <td width="33%" valign="top">
-<img src="assets/screenshots/playlist.png" alt="A playlist with Play and Shuffle buttons and its songs with their art and their lengths">
-<p align="center"><i>A playlist</i></p>
+<img src="assets/screenshots/playlist.png" alt="Historical Groovelet playlist with Play and Shuffle buttons and song rows">
+<p align="center"><i>Original Groovelet playlist screen</i></p>
 </td>
 </tr>
 </table>
 
-This branch targets iOS 5.1. It is an unverified backport. See
-[`docs/ios-5.1-backport.md`](docs/ios-5.1-backport.md) before you build.
+The package targets armv7 and iOS 5.1. Deja Vu Music 1.0.5 is installed on an
+iPhone 5c running iOS 10.3.3; the current renamed build still needs its launch
+and visual check. The latest package has not yet been checked on iOS 5.1.1. See
+[`STATUS.md`](STATUS.md) and [`docs/ios-5.1-backport.md`](docs/ios-5.1-backport.md).
 
 ## Overview
 
-**Groovelet** plays the music on an iPhone 4S with iOS 6.1.3. It looks
-modern, but it stays light and fast on the A5 chip. The lists with 10000
-songs scroll at 60 frames each second, and the app uses 1.5% to 6.2% of one
-core during play.
+**Deja Vu Music**, formerly Groovelet and Replay Music, is a UIKit player for
+jailbroken 32-bit iPhones and iPods. It keeps the iOS 5.1 deployment target
+while adapting its interface for iOS 7–10.
 
 The app plays the files that you put on the phone. It does not read the
 iPod library of iTunes, and it uses no network except the upload page on
@@ -78,14 +81,14 @@ goes into the next with no gap.
 
 - A customizable, reorderable bottom bar with up to five of Artists, Albums,
   Songs, Folders, Playlists, and Search
-- A top-bar More page for unselected library destinations, Upload, and Settings;
-  Songs also has a Shuffle action beside More
+- A top-bar More page for unselected library destinations, Upload, and Settings
 - A grid of the album art, and a page for each album
 - Search across songs, artists, and albums, plus a search box on each list and
   an index of letters
-- Shuffle all songs directly from the Songs screen's top bar, beside More
-- A mini player above the tabs, and a player screen with the art on a
-  blurred copy of it
+- A compact Shuffle button beside Search in Songs; tapping Search expands it
+  across the row
+- A mini player above the tabs; the older iOS profile keeps the artwork blur,
+  while newer systems follow the selected Light/Dark appearance
 - Gapless play, shuffle, repeat all, and repeat one
 - A queue: Play Next, Add to Queue, move, and remove
 - Playlists that you make, M3U files, and the automatic playlists Recently
@@ -97,7 +100,7 @@ goes into the next with no gap.
   out
 - AirPlay
 - The queue and the place come back after a restart
-- Upload over Wi-Fi, and "Open in Groovelet" from other apps
+- Upload over Wi-Fi, and "Open in Deja Vu Music" from other apps
 - Delete a track, an album, or a folder from the phone
 - Folders, to see the files as they are on disk
 - Open `groovelet://` links from other apps or a shell:
@@ -105,14 +108,14 @@ goes into the next with no gap.
   `groovelet://next`, `groovelet://previous`, `groovelet://seek?t=SECONDS`,
   `groovelet://sleep?t=SECONDS`, and `groovelet://open?name=albums`
 
-Version 1.0.0 was checked on an iPhone 4S with iOS 6.1.3.
+The original Groovelet 1.0.0 was checked on an iPhone 4S with iOS 6.1.3.
 
 ## Install
 
-You need an iPhone, iPod touch, or iPad with iOS 6 and a jailbreak.
+You need an armv7 jailbroken iPhone or iPod touch running iOS 5.1 or later.
 
 1. Download the `.deb` file from the
-   [latest release](https://github.com/Stiven-Gjekaj/Groovelet/releases/latest).
+  [latest release](https://github.com/Dev-in-the-BM/Groovelet-iOs-5/releases/latest).
 2. Copy it to the phone, for example with `scp` to `/tmp/`.
 3. On the phone, as root: `dpkg -i /tmp/quest.devinthebm.dejavu.music_*.deb`.
 

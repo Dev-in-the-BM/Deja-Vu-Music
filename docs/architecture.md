@@ -1,7 +1,7 @@
 # Architecture
 
-Deja Vu Music (formerly Groovelet and Replay Music) is one iOS app in Objective-C with ARC. It uses the frameworks of
-iOS 6, SQLite, and an audio-only build of FFmpeg.
+Deja Vu Music (formerly Groovelet and Replay Music) is an Objective-C iOS app
+with ARC. It uses UIKit, SQLite, and an audio-only build of FFmpeg.
 
 ## The path of a track
 
@@ -63,9 +63,10 @@ Settings so changing a checkmark does not navigate away from the list.
 `GLAppDelegate` reuses navigation stacks for destinations that remain visible.
 Omitted destinations stay accessible through the top-right More button. Its
 pushed list contains omitted library destinations, Upload, and Settings; the
-global Search screen filters tracks by title, artist, or album. The Songs root
-adds a Shuffle action alongside More in the right navigation items; it starts
-shuffled playback of all library tracks, independent of the active search.
+global Search screen filters tracks by title, artist, or album. The Songs list
+header puts a compact Shuffle button beside a narrow Search field. Tapping
+Search expands the field across the row. Shuffle starts playback from all
+library tracks, independent of the active search.
 
 ## Files
 
@@ -113,10 +114,11 @@ recovery and install instructions. `fix-sdk.sh` changes the SDK stubs:
 ## Adaptive appearance
 
 `GLTheme` owns the Legacy profile for iOS 5–6 and the Modern profile for iOS
-7–10. Both profiles share the same controllers, rows, palette, and business
-logic. On modern systems the bars are opaque and use `barTintColor` for their
-dark surface and `tintColor` for coral controls; the status bar is light for
-contrast. Capability checks guard newer table/search styling. Newer alert UI
+7–10. The profiles share controllers, rows, and business logic while using
+profile-specific colors. On modern systems the bars are opaque and use
+`barTintColor` for their dark surface and `tintColor` for Apple's standard blue
+controls; the status bar is light for contrast. Capability checks guard newer
+table/search styling. Newer alert UI
 is selected by resolving `UIAlertController` at runtime, while `GLPrompt`
 retains `UIAlertView` and `UIActionSheet` fallbacks for iOS 5.1.
 
@@ -130,9 +132,10 @@ the other app resources by `scripts/app.sh`.
 On iOS 7–10, shared track rows use roomier vertical spacing, semibold primary
 text, and larger album thumbnails; album lists follow the same spacing. A
 Settings preference switches the modern palette between Light and Dark, with
-Light as the default; the Legacy iOS 5–6 palette stays unchanged. Songs, album,
-and playlist actions combine short labels with vector icons and coral or
-outlined surfaces. Now Playing uses smaller artwork, a primary transport row,
-and a secondary Shuffle/Queue/Repeat row. The queue omits artwork and delete
-handles, but keeps the native reorder grip present. Long pressing an upcoming
-row opens its delete action.
+Light as the default; the Legacy iOS 5–6 layout remains while action accents
+use Apple's standard blue. Songs, album, and playlist actions combine short
+labels with vector icons and blue or outlined surfaces. Now Playing uses
+smaller artwork, rounded transport icons, optional outer 7-second seek buttons,
+and a secondary Shuffle/Queue/Favorites/Repeat/More row. The queue omits artwork
+and delete handles, but keeps the native reorder grip present. Long pressing an
+upcoming row opens its delete action.

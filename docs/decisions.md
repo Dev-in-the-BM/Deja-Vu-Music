@@ -5,7 +5,7 @@ Each entry gives the reason. The owner made these choices on 2026-10-17.
 
 ## What the app is
 
-- **Groovelet is a music player for the iPhone 4S on iOS 6.1.3.**
+- **Original Groovelet scope:** music player for iPhone 4S on iOS 6.1.3.
   It plays the audio files that the app keeps on the phone. It is a native
   Objective-C app with ARC, installed as a .deb package on a jailbroken
   phone.
@@ -27,7 +27,8 @@ Each entry gives the reason. The owner made these choices on 2026-10-17.
 - Original bundle ID `io.github.stivengjekaj.groovelet`, display name
   `Groovelet`; superseded on 2026-12-05 by bundle/package ID
   `quest.devinthebm.dejavu.music` and display name `Deja Vu Music`.
-- iPhone only. iOS 6.0 or later. Portrait only.
+- The current Deja Vu Music target is portrait-only, armv7, and iOS 5.1 or later;
+  the original Groovelet release targeted iOS 6.
 - Keep `groovelet://` and `replaymusic://` as compatibility aliases and add
   `dejavumusic://`.
 
@@ -243,9 +244,10 @@ lyrics, and scrobbling.
 
 - **A dark theme on the stock iOS 6 bars.** The bars have a tint. The app
   bundles the Inter font with `UIAppFonts`.
-- **The colors:** the accent is coral `#FF6B4A`, and the background is
-  `#111111`. They are different from the green of Spotify and the red of
-  Apple Music.
+- **The original colors (2026-10-17):** the accent was coral `#FF6B4A`, and
+  the background was `#111111`. The Deja Vu Music modernization superseded
+  that accent on 2026-12-05 with Apple's standard blue `#007AFF`; the legacy
+  background remains `#111111`.
 - **A configurable tab bar:** choose up to five of Artists, Albums, Songs,
   Folders, Playlists, and Search. The default is the five library tabs other
   than Search. Unselected destinations remain reachable from More. In Settings,
@@ -255,9 +257,9 @@ lyrics, and scrobbling.
   list of unselected library destinations, Upload, and Settings. This keeps
   every chosen destination in the iOS tab bar without invoking UIKit's tab
   overflow.
-- **Songs keeps both top-bar actions.** Shuffle sits beside More on the Songs
-  root and starts shuffled playback of the complete library; other tab roots
-  keep More on its own.
+- **Songs had both top-bar actions** in the earlier layout. The Deja Vu Music
+  layout moved Shuffle to the Songs list header beside Search; Search expands
+  across the row while editing.
 - **The Folders and Search tab icons** follow the tab artwork pipeline:
   `assets/tabs/*.svg` is source artwork, and `scripts/icons.sh` renders 30px and
   60px PNGs because iOS loads the PNG assets, not SVG files.
