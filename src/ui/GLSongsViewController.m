@@ -3,6 +3,14 @@
 #import "GLImageLoader.h"
 #import "GLLibrary.h"
 #import "GLPlayback.h"
+#import "GLTheme.h"
+#import "GLIcons.h"
+
+@interface GLSongsViewController ()
+@property (nonatomic, strong) UIButton *shuffleButton;
+@property (nonatomic, strong) UISearchBar *songsSearchBar;
+@property (nonatomic) BOOL searchExpanded;
+@end
 
 @implementation GLSongsViewController
 
@@ -14,9 +22,62 @@
     return self;
 }
 
-- (UIBarButtonItem *)shuffleButtonItem {
-    return [[UIBarButtonItem alloc] initWithTitle:@"Shuffle" style:UIBarButtonItemStylePlain target:self
-                                           action:@selector(shuffleAll)];
+- (UIView *)tableHeaderViewForSearchBar:(UISearchBar *)searchBar {
+    self.songsSearchBar = searchBar;
+    CGFloat width = MAX(320, self.tableView.bounds.size.width);
+    CGFloat searchHeight = searchBar.bounds.size.height;
+    UIView *header = [[UIView alloc] initWithFrame:CGRectMake(0, 0, width, searchHeight)];
+    header.backgroundColor = GLBackgroundColor();
+    CGFloat searchWidth = self.searchExpanded ? width - 24 : width - 124;
+    searchBar.frame = CGRectMake(12, 0, searchWidth, searchHeight);
+    [header addSubview:searchBar];
+
+    if (!self.shuffleButton) {
+        self.shuffleButton = [UIButton buttonWithType:UIButtonTypeCustom];
+        [self.shuffleButton addTarget:self action:@selector(shuffleAll) forControlEvents:UIControlEventTouchUpInside];
+    }
+    self.shuffleButton.frame = self.searchExpanded ? CGRectZero : CGRectMake(width - 104, (searchHeight - 32) / 2, 92, 32);
+    self.shuffleButton.hidden = self.searchExpanded;
+    self.shuffleButton.backgroundColor = GLAccentColor();
+    self.shuffleButton.layer.cornerRadius = 16;
+    self.shuffleButton.titleLabel.font = GLBoldFont(12);
+    [self.shuffleButton setTitle:@"Shuffle" forState:UIControlStateNormal];
+    [self.shuffleButton setTitleColor:GLBackgroundColor() forState:UIControlStateNormal];
+    [self.shuffleButton setImage:GLIconImage(GLIconShuffle, 15, GLBackgroundColor()) forState:UIControlStateNormal];
+    self.shuffleButton.imageEdgeInsets = UIEdgeInsetsMake(0, -5, 0, 3);
+    self.shuffleButton.accessibilityLabel = @"Shuffle all songs";
+    [header addSubview:self.shuffleButton];
+    return header;
+}
+
+- (CGFloat)searchBarWidthForAvailableWidth:(CGFloat)width {
+    return self.searchExpanded ? width - 24 : width - 124;
+}
+
+- (BOOL)startsWithSearchBarVisible {
+    return YES;
+}
+
+- (void)refreshSongsHeader {
+    CGPoint offset = self.tableView.contentOffset;
+    self.tableView.tableHeaderView = [self tableHeaderViewForSearchBar:self.songsSearchBar];
+    [self.tableView setContentOffset:offset animated:NO];
+}
+
+- (void)searchBarTextDidBeginEditing:(UISearchBar *)searchBar {
+    [super searchBarTextDidBeginEditing:searchBar];
+    if (!self.searchExpanded) {
+        self.searchExpanded = YES;
+        [self refreshSongsHeader];
+    }
+}
+
+- (void)searchBarTextDidEndEditing:(UISearchBar *)searchBar {
+    [super searchBarTextDidEndEditing:searchBar];
+    if (self.searchExpanded) {
+        self.searchExpanded = NO;
+        [self refreshSongsHeader];
+    }
 }
 
 - (void)shuffleAll {
@@ -37,10 +98,10 @@
 
 - (void)configureCell:(GLTrackCell *)cell forItem:(GLTrack *)track {
     cell.titleLabel.text = track.title;
-    cell.subtitleLabel.text = [NSString stringWithFormat:@"%@ · %@", track.displayArtist, track.displayAlbum];
-    cell.timeLabel.text = GLTimeText(track.duration);
+    cell.subtitleLabel.text = track.displayArtist;
+    cell.timeLabel.text = GLUsesModernAppearance() ? nil : GLTimeText(track.duration);
     cell.current = [[GLPlayback shared].currentTrack.path isEqualToString:track.path];
-    [[GLImageLoader shared] showArtOfAlbum:track.albumKey path:track.path points:44 inLayer:cell.artLayer];
+    [[GLImageLoader shared] showArtOfAlbum:track.albumKey path:track.path points:[GLTrackCell artSize] inLayer:cell.artLayer];
 }
 
 - (void)didSelectItem:(GLTrack *)track {

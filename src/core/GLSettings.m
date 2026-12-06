@@ -5,9 +5,35 @@ NSString *const GLTabBarSettingsDidCloseNotification = @"GLTabBarSettingsDidClos
 
 static NSString *const GLIgnoreArticlesKey = @"ignoreArticles";
 static NSString *const GLReplayGainKey = @"replayGainMode";
+static NSString *const GLSevenSecondSkipButtonsKey = @"showsSevenSecondSkipButtons";
 static NSString *const GLMusicFoldersKey = @"musicFolders";
 static NSString *const GLTabBarItemsKey = @"tabBarItems";
 static NSString *const GLTabBarOrderKey = @"tabBarOrder";
+static NSString *const GLPreviousPreferencesImportedKey = @"DejaVuImportedPreviousPreferences";
+
+static void GLImportPreviousPreferences(void) {
+    NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+    if ([defaults boolForKey:GLPreviousPreferencesImportedKey]) return;
+    NSArray *domains = @[ @"quest.devinthebm.replaymusic", @"io.github.stivengjekaj.groovelet" ];
+    NSArray *keys = @[ GLIgnoreArticlesKey, GLReplayGainKey, GLSevenSecondSkipButtonsKey,
+                       GLMusicFoldersKey, GLTabBarItemsKey, GLTabBarOrderKey, @"GLThemeStyle" ];
+    for (NSString *key in keys) {
+        if ([defaults objectForKey:key]) continue;
+        for (NSString *domain in domains) {
+            CFStringRef domainName = (__bridge CFStringRef)domain;
+            CFDictionaryRef copied = CFPreferencesCopyMultiple(NULL, domainName,
+                                                                kCFPreferencesCurrentUser, kCFPreferencesAnyHost);
+            NSDictionary *prior = copied ? (__bridge_transfer NSDictionary *)copied : nil;
+            id value = prior[key];
+            if (value) {
+                [defaults setObject:value forKey:key];
+                break;
+            }
+        }
+    }
+    [defaults setBool:YES forKey:GLPreviousPreferencesImportedKey];
+    [defaults synchronize];
+}
 
 static NSArray *GLAvailableTabBarItems(void) {
     return @[ @"artists", @"albums", @"songs", @"folders", @"playlists", @"search" ];
@@ -23,6 +49,7 @@ static NSArray *GLDefaultTabBarItems(void) {
     static GLSettings *shared;
     static dispatch_once_t once;
     dispatch_once(&once, ^{
+        GLImportPreviousPreferences();
         shared = [GLSettings new];
         [[NSUserDefaults standardUserDefaults] registerDefaults:@{
             GLIgnoreArticlesKey: @YES, GLReplayGainKey: @(GLReplayGainTrack),
@@ -66,6 +93,14 @@ static NSArray *GLDefaultTabBarItems(void) {
 
 - (void)setReplayGainMode:(GLReplayGainMode)replayGainMode {
     [self setValue:@(replayGainMode) forSetting:GLReplayGainKey];
+}
+
+- (BOOL)showsSevenSecondSkipButtons {
+    return [[NSUserDefaults standardUserDefaults] boolForKey:GLSevenSecondSkipButtonsKey];
+}
+
+- (void)setShowsSevenSecondSkipButtons:(BOOL)showsSevenSecondSkipButtons {
+    [self setValue:@(showsSevenSecondSkipButtons) forSetting:GLSevenSecondSkipButtonsKey];
 }
 
 - (NSArray *)musicFolders {

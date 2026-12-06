@@ -8,6 +8,7 @@
 @interface GLUploadViewController ()
 @property (nonatomic, strong) GLUploadServer *server;
 @property (nonatomic, strong) UILabel *addressLabel;
+@property (nonatomic, strong) UILabel *introLabel;
 @property (nonatomic, strong) UILabel *hintLabel;
 @property (nonatomic, strong) UILabel *countLabel;
 @property (nonatomic, strong) UILabel *lastLabel;
@@ -35,8 +36,8 @@
 - (void)viewDidLoad {
     [super viewDidLoad];
     self.view.backgroundColor = GLBackgroundColor();
-    UILabel *intro = [self labelAt:30 height:44 font:GLFont(15) color:GLSecondaryTextColor()];
-    intro.text = @"On a computer on the same Wi-Fi, open this address in a browser:";
+    self.introLabel = [self labelAt:30 height:44 font:GLFont(15) color:GLSecondaryTextColor()];
+    self.introLabel.text = @"On a computer on the same Wi-Fi, open this address in a browser:";
     self.addressLabel = [self labelAt:84 height:34 font:GLBoldFont(22) color:GLAccentColor()];
     // One line, so that a long address makes the font smaller.
     self.addressLabel.numberOfLines = 1;
@@ -50,6 +51,17 @@
     __weak GLUploadViewController *weakSelf = self;
     self.server = [[GLUploadServer alloc] initWithDirectory:GLMusicDirectory()];
     self.server.onFile = ^(NSString *path) { [weakSelf receivedFile:path]; };
+}
+
+- (void)viewDidLayoutSubviews {
+    [super viewDidLayoutSubviews];
+    CGFloat width = self.view.bounds.size.width - 40;
+    CGFloat top = GLUsesModernAppearance() ? MAX(30, (self.view.bounds.size.height - 266) / 2) : 30;
+    self.introLabel.frame = CGRectMake(20, top, width, 44);
+    self.addressLabel.frame = CGRectMake(20, top + 54, width, 34);
+    self.hintLabel.frame = CGRectMake(20, top + 96, width, 80);
+    self.countLabel.frame = CGRectMake(20, top + 200, width, 24);
+    self.lastLabel.frame = CGRectMake(20, top + 226, width, 40);
 }
 
 - (void)viewWillAppear:(BOOL)animated {

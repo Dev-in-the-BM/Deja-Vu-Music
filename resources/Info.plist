@@ -5,7 +5,7 @@
     <key>CFBundleDevelopmentRegion</key>
     <string>en</string>
     <key>CFBundleDisplayName</key>
-    <string>Groovelet</string>
+    <string>Deja Vu Music</string>
     <key>CFBundleDocumentTypes</key>
     <array>
         <dict>
@@ -32,22 +32,24 @@
         </dict>
     </array>
     <key>CFBundleExecutable</key>
-    <string>Groovelet</string>
+    <string>ReplayMusic</string>
     <key>CFBundleIconFiles</key>
     <array>
         <string>Icon.png</string>
         <string>Icon@2x.png</string>
+        <string>Icon-60.png</string>
+        <string>Icon-60@2x.png</string>
     </array>
     <key>CFBundleIdentifier</key>
-    <string>io.github.stivengjekaj.groovelet</string>
+    <string>quest.devinthebm.dejavu.music</string>
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>
-    <string>Groovelet</string>
+    <string>Deja Vu Music</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
-    <string>1.0.2</string>
+    <string>1.0.5</string>
     <key>CFBundleSupportedPlatforms</key>
     <array>
         <string>iPhoneOS</string>
@@ -56,15 +58,17 @@
     <array>
         <dict>
             <key>CFBundleURLName</key>
-            <string>io.github.stivengjekaj.groovelet</string>
+            <string>quest.devinthebm.dejavu.music</string>
             <key>CFBundleURLSchemes</key>
             <array>
                 <string>groovelet</string>
+                <string>replaymusic</string>
+                <string>dejavumusic</string>
             </array>
         </dict>
     </array>
     <key>CFBundleVersion</key>
-    <string>1.0.2</string>
+    <string>1.0.5</string>
     <key>LSRequiresIPhoneOS</key>
     <true/>
     <key>MinimumOSVersion</key>
@@ -77,6 +81,21 @@
     <key>UIBackgroundModes</key>
     <array>
         <string>audio</string>
+    </array>
+    <key>UILaunchImages</key>
+    <array>
+        <dict>
+            <key>UILaunchImageMinimumOSVersion</key>
+            <string>7.0</string>
+            <key>UILaunchImageName</key>
+            <string>Default-568h@2x</string>
+            <key>UILaunchImageOrientation</key>
+            <string>Portrait</string>
+            <key>UILaunchImageSize</key>
+            <string>{320, 568}</string>
+            <key>UILaunchImageDeviceIdiom</key>
+            <string>iphone</string>
+        </dict>
     </array>
     <key>UIDeviceFamily</key>
     <array>
@@ -144,6 +163,8 @@
     </array>
     <key>UIStatusBarStyle</key>
     <string>UIStatusBarStyleBlackOpaque</string>
+    <key>UIViewControllerBasedStatusBarAppearance</key>
+    <false/>
     <key>UISupportedInterfaceOrientations</key>
     <array>
         <string>UIInterfaceOrientationPortrait</string>

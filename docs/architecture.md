@@ -1,6 +1,6 @@
 # Architecture
 
-Groovelet is one iOS app in Objective-C with ARC. It uses the frameworks of
+Deja Vu Music (formerly Groovelet and Replay Music) is one iOS app in Objective-C with ARC. It uses the frameworks of
 iOS 6, SQLite, and an audio-only build of FFmpeg.
 
 ## The path of a track
@@ -109,3 +109,30 @@ recovery and install instructions. `fix-sdk.sh` changes the SDK stubs:
   them.
 
 `build.sh` stops the build when code uses an API that is newer than iOS 6.
+
+## Adaptive appearance
+
+`GLTheme` owns the Legacy profile for iOS 5–6 and the Modern profile for iOS
+7–10. Both profiles share the same controllers, rows, palette, and business
+logic. On modern systems the bars are opaque and use `barTintColor` for their
+dark surface and `tintColor` for coral controls; the status bar is light for
+contrast. Capability checks guard newer table/search styling. Newer alert UI
+is selected by resolving `UIAlertController` at runtime, while `GLPrompt`
+retains `UIAlertView` and `UIActionSheet` fallbacks for iOS 5.1.
+
+The app stays frame-based. Now Playing lays out from its view bounds on newer
+phones and keeps the compact iOS 5 arrangement. `GLTabBarController` sizes the
+selected controller's public view reference around the mini-player, and the
+mini-player positions its labels and controls from its own width. The
+568-point launch image is declared in `resources/Info.plist` and copied with
+the other app resources by `scripts/app.sh`.
+
+On iOS 7–10, shared track rows use roomier vertical spacing, semibold primary
+text, and larger album thumbnails; album lists follow the same spacing. A
+Settings preference switches the modern palette between Light and Dark, with
+Light as the default; the Legacy iOS 5–6 palette stays unchanged. Songs, album,
+and playlist actions combine short labels with vector icons and coral or
+outlined surfaces. Now Playing uses smaller artwork, a primary transport row,
+and a secondary Shuffle/Queue/Repeat row. The queue omits artwork and delete
+handles, but keeps the native reorder grip present. Long pressing an upcoming
+row opens its delete action.

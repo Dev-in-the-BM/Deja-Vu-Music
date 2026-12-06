@@ -24,9 +24,12 @@ Each entry gives the reason. The owner made these choices on 2026-10-17.
 
 ## Identity
 
-- Bundle ID `io.github.stivengjekaj.groovelet`, display name `Groovelet`.
+- Original bundle ID `io.github.stivengjekaj.groovelet`, display name
+  `Groovelet`; superseded on 2026-12-05 by bundle/package ID
+  `quest.devinthebm.dejavu.music` and display name `Deja Vu Music`.
 - iPhone only. iOS 6.0 or later. Portrait only.
-- URL scheme `groovelet://`, for later use.
+- Keep `groovelet://` and `replaymusic://` as compatibility aliases and add
+  `dejavumusic://`.
 
 ## Integration with the system
 

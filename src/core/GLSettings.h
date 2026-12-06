@@ -21,6 +21,8 @@ extern NSString *const GLTabBarSettingsDidCloseNotification;
 @property (nonatomic) BOOL ignoreArticles;
 // Default: track.
 @property (nonatomic) GLReplayGainMode replayGainMode;
+// Shows 7-second rewind and forward controls beside the track skip buttons.
+@property (nonatomic) BOOL showsSevenSecondSkipButtons;
 // Relative folder paths under /var/mobile/Media that the scanner may index.
 @property (nonatomic, copy) NSArray *musicFolders;
 // Library destinations shown in the bottom bar, in the owner's chosen order.

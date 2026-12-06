@@ -18,7 +18,9 @@ static NSDictionary *GLQueryValues(NSURL *url) {
 }
 
 GLLink *GLParseLink(NSURL *url) {
-    if (![url.scheme.lowercaseString isEqualToString:@"groovelet"]) return nil;
+    NSString *scheme = url.scheme.lowercaseString;
+    if (![scheme isEqualToString:@"groovelet"] && ![scheme isEqualToString:@"replaymusic"] &&
+        ![scheme isEqualToString:@"dejavumusic"]) return nil;
     NSDictionary *kinds = @{
         @"play": @(GLLinkPlay), @"pause": @(GLLinkPause), @"resume": @(GLLinkResume), @"next": @(GLLinkNext),
         @"previous": @(GLLinkPrevious), @"seek": @(GLLinkSeek), @"open": @(GLLinkOpen),

@@ -32,6 +32,9 @@
 - (NSString *)emptyText;
 // YES for a list that loads again when the track that plays changes.
 - (BOOL)showsCurrentTrack;
+- (CGFloat)searchBarWidthForAvailableWidth:(CGFloat)width;
+- (BOOL)startsWithSearchBarVisible;
+- (UIView *)tableHeaderViewForSearchBar:(UISearchBar *)searchBar;
 // The tracks of an item for the menu of a long press: Play Next, Add to
 // Queue, and Add to Playlist. The default gives a track itself and the tracks of an album. nil
 // gives no menu.

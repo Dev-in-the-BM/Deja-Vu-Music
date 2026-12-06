@@ -21,7 +21,7 @@ static NSString *const GLNewPlaylistItem = @"new";
 
 - (void)viewDidLoad {
     [super viewDidLoad];
-    self.tableView.rowHeight = 52;
+    self.tableView.rowHeight = GLUsesModernAppearance() ? 62 : 52;
 }
 
 - (void)viewWillAppear:(BOOL)animated {
@@ -58,7 +58,7 @@ static NSString *const GLNewPlaylistItem = @"new";
 
 - (void)didSelectItem:(id)item {
     if (item == GLNewPlaylistItem) {
-        [GLPlaylistPicker askForNameWithTitle:@"New Playlist" name:nil completion:^(NSString *name) {
+        [GLPlaylistPicker askForNameWithTitle:@"New Playlist" name:nil presenter:self completion:^(NSString *name) {
             [[GLLibrary shared] createPlaylistNamed:name];
             [self reload];
         }];

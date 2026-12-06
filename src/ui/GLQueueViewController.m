@@ -4,6 +4,7 @@
 #import "GLPlayback.h"
 #import "GLTheme.h"
 #import "GLTrackCell.h"
+#import "GLPrompt.h"
 
 @implementation GLQueueViewController
 
@@ -15,7 +16,7 @@
 - (void)viewDidLoad {
     [super viewDidLoad];
     GLStyleTable(self.tableView);
-    self.tableView.rowHeight = [GLTrackCell height];
+    self.tableView.rowHeight = GLUsesModernAppearance() ? 58 : [GLTrackCell height];
     self.tableView.editing = YES;
     self.tableView.allowsSelectionDuringEditing = YES;
     self.navigationItem.rightBarButtonItem =
@@ -49,27 +50,53 @@
 }
 
 - (UIView *)tableView:(UITableView *)tableView viewForHeaderInSection:(NSInteger)section {
-    UILabel *label = [[UILabel alloc] initWithFrame:CGRectMake(0, 0, 320, 26)];
-    label.backgroundColor = GLSurfaceColor();
-    label.textColor = GLAccentColor();
-    label.font = GLBoldFont(12);
-    label.text = section == 0 ? @"   NOW PLAYING" : @"   UP NEXT";
-    return label;
+    NSString *title = section == 0 ? @"NOW PLAYING" : @"UP NEXT";
+    if (!GLUsesModernAppearance()) {
+        UILabel *legacy = [[UILabel alloc] initWithFrame:CGRectMake(0, 0, tableView.bounds.size.width, 26)];
+        legacy.autoresizingMask = UIViewAutoresizingFlexibleWidth;
+        legacy.backgroundColor = GLSurfaceColor();
+        legacy.textColor = GLAccentColor();
+        legacy.font = GLBoldFont(12);
+        legacy.text = [@"   " stringByAppendingString:title];
+        return legacy;
+    }
+    UIView *container = [[UIView alloc] initWithFrame:CGRectMake(0, 0, tableView.bounds.size.width, 24)];
+    container.backgroundColor = GLBackgroundColor();
+    UILabel *label = [[UILabel alloc] initWithFrame:CGRectMake(16, 0, tableView.bounds.size.width - 32, 24)];
+    label.autoresizingMask = UIViewAutoresizingFlexibleWidth;
+    label.backgroundColor = [UIColor clearColor];
+    label.textColor = GLSecondaryTextColor();
+    label.font = GLBoldFont(11);
+    label.text = title;
+    [container addSubview:label];
+    return container;
 }
 
 - (CGFloat)tableView:(UITableView *)tableView heightForHeaderInSection:(NSInteger)section {
-    return 26;
+    return GLUsesModernAppearance() ? 24 : 26;
 }
 
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath {
     GLTrackCell *cell = [tableView dequeueReusableCellWithIdentifier:@"row"];
-    if (!cell) cell = [[GLTrackCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:@"row"];
+    if (!cell) {
+        cell = [[GLTrackCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:@"row"];
+        if (GLUsesModernAppearance()) {
+            UILongPressGestureRecognizer *press = [[UILongPressGestureRecognizer alloc] initWithTarget:self
+                                                                                                action:@selector(longPress:)];
+            press.minimumPressDuration = 0.6;
+            press.cancelsTouchesInView = NO;
+            [cell.contentView addGestureRecognizer:press];
+        }
+    }
     GLQueueEntry *entry = [GLPlayback shared].queue.entries[[self queueIndexForIndexPath:indexPath]];
     GLTrack *track = entry.track;
+    cell.plain = GLUsesModernAppearance();
     cell.titleLabel.text = track.title;
     cell.subtitleLabel.text = track.displayArtist;
     cell.current = indexPath.section == 0;
-    [[GLImageLoader shared] showArtOfAlbum:track.albumKey path:track.path points:44 inLayer:cell.artLayer];
+    if (!GLUsesModernAppearance()) {
+        [[GLImageLoader shared] showArtOfAlbum:track.albumKey path:track.path points:[GLTrackCell artSize] inLayer:cell.artLayer];
+    }
     return cell;
 }
 
@@ -82,7 +109,26 @@
 }
 
 - (UITableViewCellEditingStyle)tableView:(UITableView *)tableView editingStyleForRowAtIndexPath:(NSIndexPath *)indexPath {
+    if (GLUsesModernAppearance()) return UITableViewCellEditingStyleNone;
     return indexPath.section == 1 ? UITableViewCellEditingStyleDelete : UITableViewCellEditingStyleNone;
+}
+
+- (void)longPress:(UILongPressGestureRecognizer *)gesture {
+    if (gesture.state != UIGestureRecognizerStateBegan) return;
+    NSIndexPath *path = [self.tableView indexPathForRowAtPoint:[gesture locationInView:self.tableView]];
+    if (!path || path.section != 1) return;
+    GLPlayQueue *queue = [GLPlayback shared].queue;
+    NSUInteger index = [self queueIndexForIndexPath:path];
+    if (index >= queue.entries.count) return;
+    GLQueueEntry *entry = queue.entries[index];
+    GLShowChoice(self, entry.track.title, @[@"Remove from Queue", @"Cancel"], 0, 1, ^(NSInteger choice) {
+        if (choice < 0) return;
+        GLPlayQueue *currentQueue = [GLPlayback shared].queue;
+        NSUInteger currentIndex = [currentQueue.entries indexOfObjectIdenticalTo:entry];
+        if (currentIndex != NSNotFound && currentIndex > currentQueue.index) {
+            [[GLPlayback shared] removeEntryAtIndex:currentIndex];
+        }
+    });
 }
 
 - (BOOL)tableView:(UITableView *)tableView shouldIndentWhileEditingRowAtIndexPath:(NSIndexPath *)indexPath {

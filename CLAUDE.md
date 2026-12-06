@@ -1,10 +1,43 @@
 # Project notes
 
-Groovelet is a native Objective-C music player for jailbroken, 32-bit iPhones
-and iPods. This checkout keeps the iOS 5.1 minimum while improving behavior on
-newer supported runtimes, including iOS 10. It installs as a system app under
-`/Applications`; package scripts use the device's jailbreak tools for signing
-and registration.
+Deja Vu Music (formerly Groovelet and Replay Music in this codebase) is a native Objective-C
+music player for jailbroken, 32-bit iPhones and iPods. This checkout keeps the
+iOS 5.1 minimum while improving behavior on newer supported runtimes, including
+iOS 10. It installs as a system app under `/Applications`; package scripts use
+the device's jailbreak tools for signing and registration. Its bundle and
+bundle and package ID is `quest.devinthebm.dejavu.music`; the package replaces
+the former `quest.devinthebm.replaymusic` and
+`io.github.stivengjekaj.groovelet` packages.
+
+## Current UI work
+
+- `src/ui/GLTheme.h/.m` owns the Legacy iOS 5–6 palette and Modern iOS 7–10
+  Light/Dark palettes. The accent is Apple's standard iOS blue in both profiles.
+- `src/ui/GLNowPlayingViewController.m` owns the compact player layout, footer
+  actions, optional 7-second skip buttons, Favorites heart, and tappable artist
+  and album labels. AirPlay is opened from the More menu, and optional skip
+  controls flank the standard Previous/Play/Next controls. Favorites are a
+  normal user playlist in `GLLibrary`, so no database schema change is needed.
+  Skip visibility is a saved `GLSettings` preference.
+- `src/ui/GLSongsViewController.m` puts a compact Shuffle button beside the
+  Search field; tapping Search expands it across the row. `GLListViewController`
+  provides the subclass header, width, and initial-offset hooks.
+- `src/ui/GLMiniPlayer.m` and the Now Playing controller both observe theme
+  changes and repaint, including when the player is already presented.
+- `src/core/GLSettings.m` imports appearance, ReplayGain, skip-button, folder,
+  and tab preferences from the Replay Music and Groovelet preference domains
+  once when Deja Vu Music first launches. Keep that migration before
+  `GLApplyTheme()` in the app launch sequence.
+- `src/core/GLLink.m` accepts `dejavumusic://` plus the prior `replaymusic://`
+  and `groovelet://` links. Keep all three URL schemes in `resources/Info.plist`.
+
+The 2026-12-05 Deja Vu Music package builds for armv7/iOS 5.1. The latest UI
+changes include rounded player glyphs, double-triangle 7-second seek controls,
+a compact Songs Shuffle/Search row, a redesigned app icon with the reversed
+arrow, and standard Apple blue. Version 1.0.5 with
+bundle/package ID `quest.devinthebm.dejavu.music` is installed on the iPhone 5c;
+visual confirmation is pending. See
+`STATUS.md` and `TASKS.md` for the exact state.
 
 ## Compatibility policy
 
@@ -27,8 +60,17 @@ and registration.
 - `src/core/`: library, scanning, tags, persistence, playlists, file paths,
   and other model behavior.
 - `src/ui/`: UIKit screens and navigation.
-- `resources/Info.plist`: app identity, URL/document declarations, background
-  audio mode, and minimum OS.
+- `src/ui/GLTheme.h/.m`: Legacy (iOS 5–6) and Modern (iOS 7–10) appearance
+  profiles, persistent Light/Dark styling, Apple's standard blue accent, and
+  reusable table/search styling. Modern list cells add room around artwork and
+  text; key actions use explicit icon-and-label controls.
+- `src/ui/GLIcons.h/.m`: shared vector icons for playback and modern bar actions.
+- `src/ui/GLPrompt.h/.m`: shared alert, action-sheet, and text-prompt API. Newer
+  alert classes are resolved dynamically so the iOS 5.1 runtime can load the
+  same executable.
+- `resources/Info.plist`: Deja Vu Music app identity, URL/document declarations,
+  background audio mode, and minimum OS. The executable is `ReplayMusic` in
+  `Deja Vu Music.app`; deployment remains iOS 5.1.
 - `packaging/` and `scripts/`: jailbroken-device package and build/install
   workflow. `packaging/postinst` signs the installed app with device-side
   `ldid` and `resources/Groovelet.entitlements.plist` before asking SpringBoard

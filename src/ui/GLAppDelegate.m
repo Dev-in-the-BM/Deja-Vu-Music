@@ -1,11 +1,13 @@
 #import "GLAppDelegate.h"
 #import "GLAlbumViewController.h"
+#import "GLArtistViewController.h"
 #import "GLAlbumsViewController.h"
 #import "GLArtistsViewController.h"
 #import "GLDebug.h"
 #import "GLFoldersViewController.h"
 #import "GLDecoders.h"
 #import "GLImport.h"
+#import "GLIcons.h"
 #import "GLLibrary.h"
 #import "GLLibraryUpdater.h"
 #import "GLLink.h"
@@ -14,6 +16,7 @@
 #import "GLNavigationController.h"
 #import "GLPaths.h"
 #import "GLPlayback.h"
+#import "GLPrompt.h"
 #import "GLPlaylistViewController.h"
 #import "GLPlaylistsViewController.h"
 #import "GLSearchViewController.h"
@@ -38,16 +41,22 @@
 
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
     GLLog(@"launch");
+    // The new bundle ID has a separate defaults domain. Import the old app's
+    // preferences before theme setup so existing Light/Dark and library choices survive.
+    [GLSettings shared];
     GLApplyTheme();
     [GLLibrary shared].ignoreArticles = [GLSettings shared].ignoreArticles;
     self.scannedMusicFolders = [GLSettings shared].musicFolders;
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(settingsChanged)
                                                  name:GLSettingsDidChangeNotification object:nil];
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(themeChanged)
+                                                 name:GLThemeDidChangeNotification object:nil];
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(tabBarSettingsDidClose)
                                                  name:GLTabBarSettingsDidCloseNotification object:nil];
 
     self.window = [[UIWindow alloc] initWithFrame:[UIScreen mainScreen].bounds];
     self.window.backgroundColor = GLBackgroundColor();
+    if (GLUsesModernAppearance()) self.window.tintColor = GLAccentColor();
     self.tabs = [GLTabBarController new];
     self.tabs.delegate = self;
     self.tabNavigations = @{};
@@ -91,6 +100,21 @@
         [GLLibrary shared].ignoreArticles = [GLSettings shared].ignoreArticles;
         [[GLLibrary shared] postChange];
     }
+}
+
+- (void)themeChanged {
+    NSUInteger selectedIndex = self.tabs.selectedIndex;
+    // Recreate the screen stacks after the current Settings action sheet closes
+    // so every view and UIKit appearance proxy reads the selected palette.
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.3 * NSEC_PER_SEC)),
+                   dispatch_get_main_queue(), ^{
+        GLApplyTheme();
+        self.window.backgroundColor = GLBackgroundColor();
+        if (GLUsesModernAppearance()) self.window.tintColor = GLAccentColor();
+        self.tabNavigations = @{};
+        [self rebuildTabs];
+        if (selectedIndex < self.tabs.viewControllers.count) self.tabs.selectedIndex = selectedIndex;
+    });
 }
 
 - (BOOL)isTabBarSettingsVisible {
@@ -141,13 +165,16 @@
         UINavigationController *navigation = self.tabNavigations[item];
         if (!navigation) {
             UIViewController *root = [self controllerForTab:item];
-            UIBarButtonItem *more = [[UIBarButtonItem alloc] initWithTitle:@"More"
-                style:UIBarButtonItemStyleBordered target:self action:@selector(showMore)];
-            if ([root isKindOfClass:[GLSongsViewController class]]) {
-                root.navigationItem.rightBarButtonItems = @[ more, [(GLSongsViewController *)root shuffleButtonItem] ];
+            UIBarButtonItem *more;
+            if (GLUsesModernAppearance()) {
+                more = [[UIBarButtonItem alloc] initWithImage:GLIconImage(GLIconMore, 22, GLAccentColor())
+                    style:UIBarButtonItemStylePlain target:self action:@selector(showMore)];
+                more.accessibilityLabel = @"More";
             } else {
-                root.navigationItem.rightBarButtonItem = more;
+                more = [[UIBarButtonItem alloc] initWithTitle:@"More"
+                    style:UIBarButtonItemStyleBordered target:self action:@selector(showMore)];
             }
+            root.navigationItem.rightBarButtonItem = more;
             navigation = [[GLNavigationController alloc] initWithRootViewController:root];
         }
         navigationsByItem[item] = navigation;
@@ -220,12 +247,9 @@
 - (BOOL)importFile:(NSURL *)url {
     NSError *error = nil;
     NSString *path = GLImportFile(url.path, GLMusicDirectory(), &error);
-    UIAlertView *alert = [[UIAlertView alloc] initWithTitle:path ? @"Added" : @"Not added"
-                                                    message:path ? [NSString stringWithFormat:@"%@ is in Imported.",
-                                                                       path.lastPathComponent]
-                                                                 : error.localizedDescription
-                                                   delegate:nil cancelButtonTitle:@"OK" otherButtonTitles:nil];
-    [alert show];
+    GLShowAlert(self.tabs, path ? @"Added" : @"Not added",
+                path ? [NSString stringWithFormat:@"%@ is in Imported.", path.lastPathComponent]
+                     : error.localizedDescription, @"OK");
     if (path) [[GLLibraryUpdater shared] scan];
     return path != nil;
 }
@@ -277,7 +301,17 @@
         return;
     }
     if ([name isEqualToString:@"album"] && path) {
-        GLTrack *track = [[GLLibrary shared] trackWithPath:path];
+        [self openLibraryItemNamed:name trackPath:path];
+    } else if ([name isEqualToString:@"artist"] && path) {
+        [self openLibraryItemNamed:name trackPath:path];
+    }
+}
+
+- (void)openLibraryItemNamed:(NSString *)name trackPath:(NSString *)path {
+    if (!path.length) return;
+    GLTrack *track = [[GLLibrary shared] trackWithPath:path];
+    if (!track) return;
+    if ([name isEqualToString:@"album"]) {
         GLAlbum *album = nil;
         for (GLAlbum *candidate in [[GLLibrary shared] albumsOfArtist:track.displayAlbumArtist]) {
             if ([candidate.key isEqualToString:track.albumKey]) album = candidate;
@@ -290,6 +324,19 @@
         if (albumTab == NSNotFound) [self pushMoreWithScreen:@"albums" animated:NO];
         navigation = (UINavigationController *)self.tabs.selectedViewController;
         [navigation pushViewController:[[GLAlbumViewController alloc] initWithAlbum:album] animated:NO];
+    } else if ([name isEqualToString:@"artist"]) {
+        GLArtist *artist = nil;
+        for (GLArtist *candidate in [[GLLibrary shared] artists]) {
+            if ([candidate.name isEqualToString:track.displayAlbumArtist]) { artist = candidate; break; }
+        }
+        if (!artist) return;
+        NSUInteger artistTab = [[GLSettings shared].tabBarItems indexOfObject:@"artists"];
+        if (artistTab != NSNotFound) self.tabs.selectedIndex = artistTab;
+        UINavigationController *navigation = (UINavigationController *)self.tabs.selectedViewController;
+        [navigation popToRootViewControllerAnimated:NO];
+        if (artistTab == NSNotFound) [self pushMoreWithScreen:@"artists" animated:NO];
+        navigation = (UINavigationController *)self.tabs.selectedViewController;
+        [navigation pushViewController:[[GLArtistViewController alloc] initWithArtist:artist] animated:NO];
     }
 }
 

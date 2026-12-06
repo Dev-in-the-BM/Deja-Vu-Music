@@ -24,8 +24,8 @@
     [[NSNotificationCenter defaultCenter] removeObserver:self.view];
 }
 
-// The first subview holds the screens of the tabs. It gets shorter, so that
-// the mini player does not cover the end of a list.
+// Use the selected controller's public view reference so list content stops
+// above the mini-player without depending on UIKit's subview ordering.
 - (void)viewDidLayoutSubviews {
     [super viewDidLayoutSubviews];
     BOOL show = [GLPlayback shared].currentTrack != nil;
@@ -33,9 +33,13 @@
     CGRect bar = self.tabBar.frame;
     self.miniPlayer.hidden = !show;
     self.miniPlayer.frame = CGRectMake(0, bar.origin.y - mini, bar.size.width, mini);
-    UIView *content = self.view.subviews.firstObject;
-    if (content != self.tabBar && content != self.miniPlayer) {
-        content.frame = CGRectMake(0, 0, self.view.bounds.size.width, bar.origin.y - mini);
+    UIView *content = self.selectedViewController.view;
+    if (content && content != self.tabBar && content != self.miniPlayer) {
+        CGRect frame = content.frame;
+        frame.origin = CGPointZero;
+        frame.size.width = self.view.bounds.size.width;
+        frame.size.height = MAX(0, bar.origin.y - mini);
+        content.frame = frame;
     }
     [self.view bringSubviewToFront:self.miniPlayer];
 }

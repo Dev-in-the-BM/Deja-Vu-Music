@@ -2,6 +2,7 @@
 #import "GLArtistViewController.h"
 #import "GLFormat.h"
 #import "GLLibrary.h"
+#import "GLTheme.h"
 
 @implementation GLArtistsViewController
 
@@ -15,7 +16,7 @@
 
 - (void)viewDidLoad {
     [super viewDidLoad];
-    self.tableView.rowHeight = 50;
+    self.tableView.rowHeight = GLUsesModernAppearance() ? 60 : 50;
 }
 
 - (NSArray *)loadItems {

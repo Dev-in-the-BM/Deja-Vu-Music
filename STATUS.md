@@ -1,6 +1,63 @@
 # Current status
 
-Updated 2026-12-03.
+Updated 2026-12-05.
+
+## Adaptive UI modernization
+
+The app is now branded Deja Vu Music and bundles/packages as
+`quest.devinthebm.dejavu.music`. The new package replaces the earlier
+`quest.devinthebm.replaymusic` and `io.github.stivengjekaj.groovelet` packages.
+The `groovelet://` and `replaymusic://` URL schemes remain available, and
+`dejavumusic://` is added. On first launch, saved appearance, skip-button,
+library-folder, and tab preferences are imported from the previous app domains.
+
+`GLTheme` now selects a Legacy profile on iOS 5–6 and a Modern profile on
+iOS 7–10. The modern bars are opaque and follow the selected Light/Dark
+palette; Apple's standard iOS blue is used for controls, selected tabs, and interaction
+accents. Search bars, section indexes, table separators, selection backgrounds,
+and keyboards follow the selected palette. `GLPrompt` centralizes alert,
+action-sheet, and text-prompt presentation, resolving `UIAlertController` by
+runtime class name so the iOS 5 binary does not require that class.
+
+Now Playing uses the available view height on modern systems and keeps the
+original fixed layout in the iOS 5 profile. The mini-player resizes its labels
+and controls from its actual width, and tab content is sized through
+`selectedViewController.view` rather than UIKit subview ordering. The upload
+screen uses the additional height on newer iPhones. `Default-568h@2x.png` is a
+640×1136 launch image and is included in the app bundle.
+
+The modern profile now has a persistent Light/Dark appearance preference in
+Settings, defaulting to Light and applying the palette throughout the app. The
+accent now uses Apple's standard iOS blue in both modern and legacy profiles.
+Other legacy colors remain intact. Library rows have more spacing and semibold
+titles; Songs shows artist only as its secondary line and hides duration on
+modern systems. High-use actions use icon-and-label buttons.
+
+The latest Now Playing layout reduces album artwork to about 200 points on the
+iPhone 5c, keeps Previous/Play/Next as the primary row, and places Shuffle,
+Queue, Favorite, Repeat, and More below as compact icon buttons. Favorite
+toggles the current song in a persistent Favorites playlist. Artist and album
+names open their library pages. The optional 7-second controls sit at the
+outside edges of the transport row and use simple double-triangle icons.
+Play/Pause uses a rounded player glyph without a colored button background.
+AirPlay is available from More. Songs has a compact Shuffle button beside a
+collapsed Search field; tapping Search expands it across the row. The new app
+icon uses the blue repeat-record mark with a counterclockwise arrow in
+`assets/brand/dejavu-music-icon.png`.
+The sleep timer stays under More. The queue keeps its reorder handle
+continuously available while long-press handles removal.
+
+The Deja Vu Music app and Cydia package build with the existing iOS 9.3 SDK and
+armv7 toolchain as version 1.0.5, package `quest.devinthebm.dejavu.music`, and
+bundle `Deja Vu Music.app/ReplayMusic`. The minimum remains iOS 5.1. The package
+replaces both earlier package IDs and imports saved preferences from either
+prior app domain. Version 1.0.5 is installed on the iPhone 5c running iOS
+10.3.3; dpkg reports `install ok installed`, and `ldid -e` reads the executable
+entitlements. The app still needs to be opened for visual confirmation. The
+iPod touch 3G was not connected for this build, so the iOS 5.1.1 check remains
+open.
+
+The screen-by-screen acceptance items are tracked in `TASKS.md`.
 
 ## iOS 10 compatibility work
 
@@ -8,22 +65,25 @@ The project owner confirmed that iOS 5.1 compatibility must remain. The app
 still targets armv7, declares `MinimumOSVersion` 5.1, and the package still
 depends on firmware 5.1 or later.
 
-`src/ui/GLAppDelegate.m` now implements the iOS 9+ incoming URL delegate
+`src/ui/GLAppDelegate.m` implements the iOS 9+ incoming URL delegate
 callback and forwards it, along with the iOS 5.1-era callback, to the same URL
-handler. This covers both imported file URLs and `groovelet://` commands.
+handler. This covers imported file URLs and `groovelet://` commands; Deja Vu
+Music also accepts `replaymusic://` and `dejavumusic://`.
 
 The app built successfully on 2026-12-03 with the existing iOS 9.3 SDK and
 armv7 toolchain. The build emitted warnings in the upstream visualizer code;
 no build failure occurred.
 
-The iPhone 5c (iOS 10.3.3, armv7s) had the package installed but crashed on
-launch. Inspection found the packaged executable was unsigned: the Linux host
+The earlier Groovelet package on iPhone 5c (iOS 10.3.3, armv7s) crashed on
+launch. Inspection found that package's executable was unsigned: the Linux host
 had neither `ldid` nor `codesign`, and the package post-install script did not
 sign it. The executable's `ldid -e` check failed before signing. The post-
 install script now requires `ldid` and signs bundled dylibs and the main app
 before running `uicache`; the package declares `ldid` as a dependency. The
-corrected deb was reinstalled on the iPhone, and `ldid -e` succeeds. The owner
-confirmed that the app opens.
+corrected Groovelet deb was reinstalled on the iPhone, `ldid -e` succeeded, and
+the owner confirmed that version opened. The renamed Replay Music package was
+installed on 2026-12-05 and its signature check passed; launch confirmation for
+that package remains pending.
 
 The folder picker initially enumerated the app's sandbox container instead of
 the phone's shared `/var/mobile/Media`. The app log showed a zero-file scan,

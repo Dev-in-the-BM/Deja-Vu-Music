@@ -1,6 +1,7 @@
-// The player screen: the art on a blurred copy of the art, the names, the
-// place in the track, the controls, the volume with the AirPlay button, and
-// the buttons for shuffle, repeat, and the queue.
+// Now Playing shares its layout and playback state across OS versions. Modern
+// iOS uses a quiet solid background, smaller artwork, primary transport
+// controls, and a secondary shuffle/queue/repeat row. The sleep timer is in
+// the top-right menu. iOS 5 keeps the artwork backdrop and full control row.
 
 #import <UIKit/UIKit.h>
 

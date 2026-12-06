@@ -1,4 +1,5 @@
-// Reads a groovelet:// link from another app or from a shell on the phone.
+// Reads a dejavumusic:// link (and the earlier replaymusic:// and groovelet:// aliases) from apps
+// or a shell on the phone.
 //   groovelet://play?path=PATH&t=SECONDS  plays the folder of PATH from PATH
 //   groovelet://pause, groovelet://resume, groovelet://next, groovelet://previous
 //   groovelet://seek?t=SECONDS             seeks in the current track
@@ -7,6 +8,7 @@
 //   groovelet://open?name=NAME             opens a screen: a tab, "folders", "upload",
 //                                          "settings", "player", or "queue"
 //   groovelet://open?name=album&path=PATH  opens the album of the track PATH
+//   groovelet://open?name=artist&path=PATH opens the artist of the track PATH
 //   groovelet://open?name=playlist&path=PATH  opens the M3U file PATH
 // PATH is relative to the music directory. Each value is percent-encoded.
 

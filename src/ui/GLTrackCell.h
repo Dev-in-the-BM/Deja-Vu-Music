@@ -20,5 +20,6 @@
 @property (nonatomic) BOOL current;
 
 + (CGFloat)height;
++ (CGFloat)artSize;
 
 @end

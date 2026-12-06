@@ -14,6 +14,10 @@ typedef NS_ENUM(NSInteger, GLIcon) {
     GLIconQueue,
     GLIconTimer,
     GLIconClose,
+    GLIconMore,
+    GLIconHeart,
+    GLIconSeekBack,
+    GLIconSeekForward,
 };
 
 UIImage *GLIconImage(GLIcon icon, CGFloat size, UIColor *color);

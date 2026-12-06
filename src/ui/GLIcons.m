@@ -1,34 +1,56 @@
 #import "GLIcons.h"
+#import <math.h>
 
 // Each icon is drawn in a box of 24 x 24 units, scaled to the size.
+static void GLAppendRoundedTriangle(UIBezierPath *path, CGPoint a, CGPoint b, CGPoint c, CGFloat radius) {
+    CGPoint vertices[] = { a, b, c };
+    for (NSUInteger i = 0; i < 3; i++) {
+        CGPoint vertex = vertices[i];
+        CGPoint previous = vertices[(i + 2) % 3];
+        CGPoint next = vertices[(i + 1) % 3];
+        CGFloat previousLength = hypot(previous.x - vertex.x, previous.y - vertex.y);
+        CGFloat nextLength = hypot(next.x - vertex.x, next.y - vertex.y);
+        CGPoint before = CGPointMake(vertex.x + (previous.x - vertex.x) * radius / previousLength,
+                                     vertex.y + (previous.y - vertex.y) * radius / previousLength);
+        CGPoint after = CGPointMake(vertex.x + (next.x - vertex.x) * radius / nextLength,
+                                    vertex.y + (next.y - vertex.y) * radius / nextLength);
+        if (i == 0) [path moveToPoint:before];
+        else [path addLineToPoint:before];
+        [path addQuadCurveToPoint:after controlPoint:vertex];
+    }
+    [path closePath];
+}
+
 static void GLDrawIcon(GLIcon icon) {
     UIBezierPath *path = [UIBezierPath bezierPath];
     switch (icon) {
         case GLIconPlay:
-            [path moveToPoint:CGPointMake(6, 3)];
-            [path addLineToPoint:CGPointMake(21, 12)];
-            [path addLineToPoint:CGPointMake(6, 21)];
+            path.lineJoinStyle = kCGLineJoinRound;
+            [path moveToPoint:CGPointMake(7, 3)];
+            [path addQuadCurveToPoint:CGPointMake(21, 10) controlPoint:CGPointMake(23, 11)];
+            [path addQuadCurveToPoint:CGPointMake(21, 14) controlPoint:CGPointMake(23, 13)];
+            [path addLineToPoint:CGPointMake(7, 21)];
+            [path addQuadCurveToPoint:CGPointMake(4, 19) controlPoint:CGPointMake(5, 22)];
+            [path addLineToPoint:CGPointMake(4, 5)];
+            [path addQuadCurveToPoint:CGPointMake(7, 3) controlPoint:CGPointMake(4, 2)];
             [path closePath];
             [path fill];
             return;
         case GLIconPause:
-            [[UIBezierPath bezierPathWithRoundedRect:CGRectMake(5, 3, 5, 18) cornerRadius:1] fill];
-            [[UIBezierPath bezierPathWithRoundedRect:CGRectMake(14, 3, 5, 18) cornerRadius:1] fill];
+            [[UIBezierPath bezierPathWithRoundedRect:CGRectMake(5, 3, 5.5, 18) cornerRadius:2] fill];
+            [[UIBezierPath bezierPathWithRoundedRect:CGRectMake(13.5, 3, 5.5, 18) cornerRadius:2] fill];
             return;
         case GLIconNext:
         case GLIconPrevious: {
             BOOL next = icon == GLIconNext;
-            CGFloat d = next ? 1 : -1, x = next ? 0 : 24;
-            [path moveToPoint:CGPointMake(x + d * 3, 5)];
-            [path addLineToPoint:CGPointMake(x + d * 13, 12)];
-            [path addLineToPoint:CGPointMake(x + d * 3, 19)];
-            [path closePath];
-            [path moveToPoint:CGPointMake(x + d * 11, 5)];
-            [path addLineToPoint:CGPointMake(x + d * 21, 12)];
-            [path addLineToPoint:CGPointMake(x + d * 11, 19)];
-            [path closePath];
+            CGFloat direction = next ? 1 : -1;
+            CGFloat x = next ? 2 : 22;
+            GLAppendRoundedTriangle(path, CGPointMake(x, 4), CGPointMake(x + direction * 9, 12),
+                                    CGPointMake(x, 20), 1.6);
+            x += direction * 10;
+            GLAppendRoundedTriangle(path, CGPointMake(x, 4), CGPointMake(x + direction * 9, 12),
+                                    CGPointMake(x, 20), 1.6);
             [path fill];
-            [[UIBezierPath bezierPathWithRect:CGRectMake(next ? 20 : 2, 5, 2, 14)] fill];
             return;
         }
         case GLIconShuffle:
@@ -88,6 +110,37 @@ static void GLDrawIcon(GLIcon icon) {
             [path addLineToPoint:CGPointMake(20, 9)];
             [path stroke];
             return;
+        case GLIconMore:
+            for (int x = 4; x <= 18; x += 7) {
+                [[UIBezierPath bezierPathWithOvalInRect:CGRectMake(x, 10, 4, 4)] fill];
+            }
+            return;
+        case GLIconHeart: {
+            [path moveToPoint:CGPointMake(12, 21)];
+            [path addCurveToPoint:CGPointMake(3, 11) controlPoint1:CGPointMake(3, 14) controlPoint2:CGPointMake(3, 11)];
+            [path addCurveToPoint:CGPointMake(7, 4) controlPoint1:CGPointMake(3, 7) controlPoint2:CGPointMake(4, 4)];
+            [path addCurveToPoint:CGPointMake(12, 8) controlPoint1:CGPointMake(10, 4) controlPoint2:CGPointMake(12, 6)];
+            [path addCurveToPoint:CGPointMake(17, 4) controlPoint1:CGPointMake(12, 6) controlPoint2:CGPointMake(14, 4)];
+            [path addCurveToPoint:CGPointMake(21, 11) controlPoint1:CGPointMake(20, 4) controlPoint2:CGPointMake(21, 7)];
+            [path addCurveToPoint:CGPointMake(12, 21) controlPoint1:CGPointMake(21, 11) controlPoint2:CGPointMake(21, 14)];
+            [path closePath];
+            [path fill];
+            return;
+        }
+        case GLIconSeekBack:
+        case GLIconSeekForward: {
+            BOOL forward = icon == GLIconSeekForward;
+            CGFloat first = forward ? 2 : 22;
+            CGFloat direction = forward ? 1 : -1;
+            CGFloat x = first;
+            GLAppendRoundedTriangle(path, CGPointMake(x, 4), CGPointMake(x + direction * 9, 12),
+                                    CGPointMake(x, 20), 1.6);
+            x += direction * 10;
+            GLAppendRoundedTriangle(path, CGPointMake(x, 4), CGPointMake(x + direction * 9, 12),
+                                    CGPointMake(x, 20), 1.6);
+            [path fill];
+            return;
+        }
     }
 }
 

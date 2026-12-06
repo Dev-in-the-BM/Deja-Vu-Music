@@ -7,10 +7,11 @@
 
 // Shows an alert with a text field. `completion` gets a name that is not
 // empty. It does not run when the owner cancels.
-+ (void)askForNameWithTitle:(NSString *)title name:(NSString *)name completion:(void (^)(NSString *name))completion;
++ (void)askForNameWithTitle:(NSString *)title name:(NSString *)name presenter:(UIViewController *)presenter
+                  completion:(void (^)(NSString *name))completion;
 
 // Shows the playlists of the app and "New Playlist", and adds the tracks to
 // the one that the owner picks.
-+ (void)addTracks:(NSArray *)tracks fromView:(UIView *)view;
++ (void)addTracks:(NSArray *)tracks presenter:(UIViewController *)presenter;
 
 @end

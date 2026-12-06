@@ -12,7 +12,11 @@
 @implementation GLTrackCell
 
 + (CGFloat)height {
-    return 58;
+    return GLUsesModernAppearance() ? 66 : 58;
+}
+
++ (CGFloat)artSize {
+    return GLUsesModernAppearance() ? 48 : 44;
 }
 
 static UILabel *GLLabel(UIFont *font, UIColor *color) {
@@ -29,7 +33,8 @@ static UILabel *GLLabel(UIFont *font, UIColor *color) {
         self.backgroundColor = GLBackgroundColor();
         self.contentView.backgroundColor = GLBackgroundColor();
         UIView *selected = [UIView new];
-        selected.backgroundColor = [UIColor colorWithWhite:1 alpha:0.08];
+        selected.backgroundColor = GLUsesDarkAppearance() ? [UIColor colorWithWhite:1 alpha:0.08]
+                                                          : [UIColor colorWithWhite:0 alpha:0.06];
         self.selectedBackgroundView = selected;
         _artLayer = [CALayer layer];
         _artLayer.contentsGravity = kCAGravityResizeAspectFill;
@@ -39,8 +44,8 @@ static UILabel *GLLabel(UIFont *font, UIColor *color) {
         // No animation when the art changes.
         _artLayer.actions = @{ @"contents": [NSNull null], @"bounds": [NSNull null], @"position": [NSNull null] };
         [self.contentView.layer addSublayer:_artLayer];
-        _titleLabel = GLLabel(GLFont(16), GLTextColor());
-        _subtitleLabel = GLLabel(GLFont(13), GLSecondaryTextColor());
+        _titleLabel = GLLabel(GLUsesModernAppearance() ? GLBoldFont(16) : GLFont(16), GLTextColor());
+        _subtitleLabel = GLLabel(GLFont(GLUsesModernAppearance() ? 12 : 13), GLSecondaryTextColor());
         _numberLabel = GLLabel(GLFont(14), GLSecondaryTextColor());
         _numberLabel.textAlignment = 1;
         _timeLabel = GLLabel(GLFont(13), GLSecondaryTextColor());
@@ -56,7 +61,7 @@ static UILabel *GLLabel(UIFont *font, UIColor *color) {
 - (void)setCurrent:(BOOL)current {
     _current = current;
     self.titleLabel.textColor = current ? GLAccentColor() : GLTextColor();
-    self.titleLabel.font = current ? GLBoldFont(16) : GLFont(16);
+    self.titleLabel.font = current || GLUsesModernAppearance() ? GLBoldFont(16) : GLFont(16);
 }
 
 - (void)setShowsNumber:(BOOL)showsNumber {
@@ -76,16 +81,18 @@ static UILabel *GLLabel(UIFont *font, UIColor *color) {
 - (void)layoutSubviews {
     [super layoutSubviews];
     CGRect bounds = self.contentView.bounds;
-    CGFloat left = 10;
-    CGFloat leftWidth = self.plain ? 0 : self.showsNumber ? 28 : 44;
-    self.artLayer.frame = CGRectMake(left, (bounds.size.height - 44) / 2, 44, 44);
+    CGFloat left = GLUsesModernAppearance() ? 16 : 10;
+    CGFloat artSize = [[self class] artSize];
+    CGFloat leftWidth = self.plain ? 0 : self.showsNumber ? 28 : artSize;
+    self.artLayer.frame = CGRectMake(left, (bounds.size.height - artSize) / 2, artSize, artSize);
     self.numberLabel.frame = CGRectMake(left - 2, 0, leftWidth, bounds.size.height);
-    CGFloat textLeft = self.plain ? 16 : left + leftWidth + 10;
+    CGFloat textLeft = self.plain ? 16 : left + leftWidth + 12;
     CGFloat timeWidth = self.timeLabel.text.length ? 52 : 0;
     CGFloat textWidth = bounds.size.width - textLeft - timeWidth - 10;
     BOOL two = self.subtitleLabel.text.length > 0;
-    self.titleLabel.frame = CGRectMake(textLeft, two ? 9 : 0, textWidth, two ? 21 : bounds.size.height);
-    self.subtitleLabel.frame = CGRectMake(textLeft, 30, textWidth, 18);
+    CGFloat titleTop = two ? (GLUsesModernAppearance() ? 11 : 9) : 0;
+    self.titleLabel.frame = CGRectMake(textLeft, titleTop, textWidth, two ? 21 : bounds.size.height);
+    self.subtitleLabel.frame = CGRectMake(textLeft, GLUsesModernAppearance() ? 34 : 30, textWidth, 17);
     self.subtitleLabel.hidden = !two;
     self.timeLabel.frame = CGRectMake(bounds.size.width - timeWidth - 10, 0, timeWidth, bounds.size.height);
 }

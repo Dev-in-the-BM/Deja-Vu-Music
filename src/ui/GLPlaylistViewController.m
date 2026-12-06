@@ -7,8 +7,9 @@
 #import "GLPlayback.h"
 #import "GLPlaylistPicker.h"
 #import "GLTheme.h"
+#import "GLPrompt.h"
 
-@interface GLPlaylistViewController () <UIActionSheetDelegate>
+@interface GLPlaylistViewController ()
 @property (nonatomic, strong) GLPlaylist *playlist;
 @property (nonatomic, strong) NSMutableArray *editedTracks;
 @end
@@ -45,18 +46,26 @@
     play.frame = CGRectMake(14, 12, 140, 32);
     play.backgroundColor = GLAccentColor();
     play.layer.cornerRadius = 16;
+    play.accessibilityLabel = @"Play playlist";
     play.titleLabel.font = GLBoldFont(14);
     [play setTitle:@"Play" forState:UIControlStateNormal];
     [play setTitleColor:GLBackgroundColor() forState:UIControlStateNormal];
+    [play setImage:GLIconImage(GLIconPlay, 14, GLBackgroundColor()) forState:UIControlStateNormal];
+    play.imageEdgeInsets = UIEdgeInsetsMake(0, -4, 0, 2);
     [play addTarget:self action:@selector(playAll) forControlEvents:UIControlEventTouchUpInside];
     [header addSubview:play];
     UIButton *shuffle = [UIButton buttonWithType:UIButtonTypeCustom];
     shuffle.frame = CGRectMake(166, 12, 140, 32);
     shuffle.backgroundColor = GLSurfaceColor();
     shuffle.layer.cornerRadius = 16;
+    shuffle.accessibilityLabel = @"Shuffle playlist";
     shuffle.titleLabel.font = GLBoldFont(14);
     [shuffle setTitle:@" Shuffle" forState:UIControlStateNormal];
-    [shuffle setImage:GLIconImage(GLIconShuffle, 16, GLTextColor()) forState:UIControlStateNormal];
+    UIColor *shuffleColor = GLUsesModernAppearance() ? GLAccentColor() : GLTextColor();
+    [shuffle setImage:GLIconImage(GLIconShuffle, 16, shuffleColor) forState:UIControlStateNormal];
+    [shuffle setTitleColor:shuffleColor forState:UIControlStateNormal];
+    shuffle.layer.borderWidth = GLUsesModernAppearance() ? 1 : 0;
+    shuffle.layer.borderColor = GLAccentColor().CGColor;
     [shuffle addTarget:self action:@selector(shuffleAll) forControlEvents:UIControlEventTouchUpInside];
     [header addSubview:shuffle];
     return header;
@@ -85,7 +94,7 @@
     cell.subtitleLabel.text = track.displayArtist;
     cell.timeLabel.text = GLTimeText(track.duration);
     cell.current = [[GLPlayback shared].currentTrack.path isEqualToString:track.path];
-    [[GLImageLoader shared] showArtOfAlbum:track.albumKey path:track.path points:44 inLayer:cell.artLayer];
+    [[GLImageLoader shared] showArtOfAlbum:track.albumKey path:track.path points:[GLTrackCell artSize] inLayer:cell.artLayer];
 }
 
 - (void)didSelectItem:(GLTrack *)track {
@@ -104,15 +113,12 @@
 #pragma mark Editing
 
 - (void)edit {
-    UIActionSheet *sheet = [[UIActionSheet alloc] initWithTitle:self.playlist.name delegate:self cancelButtonTitle:nil
-                                         destructiveButtonTitle:@"Delete Playlist"
-                                              otherButtonTitles:@"Change the Order", @"Rename", nil];
-    sheet.cancelButtonIndex = [sheet addButtonWithTitle:@"Cancel"];
-    [sheet showFromTabBar:self.tabBarController.tabBar];
+    GLShowChoice(self, self.playlist.name, @[@"Delete Playlist", @"Change the Order", @"Rename", @"Cancel"],
+                 0, 3, ^(NSInteger index) { [self handleEditAction:index]; });
 }
 
-- (void)actionSheet:(UIActionSheet *)sheet clickedButtonAtIndex:(NSInteger)index {
-    if (index == sheet.destructiveButtonIndex) {
+- (void)handleEditAction:(NSInteger)index {
+    if (index == 0) {
         [[GLLibrary shared] deletePlaylist:self.playlist];
         [self.navigationController popViewControllerAnimated:YES];
     } else if (index == 1) {
@@ -122,7 +128,7 @@
             [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemDone target:self
                                                           action:@selector(endEditing)];
     } else if (index == 2) {
-        [GLPlaylistPicker askForNameWithTitle:@"Rename" name:self.playlist.name completion:^(NSString *name) {
+        [GLPlaylistPicker askForNameWithTitle:@"Rename" name:self.playlist.name presenter:self completion:^(NSString *name) {
             [[GLLibrary shared] renamePlaylist:self.playlist to:name];
             self.title = name;
         }];

@@ -8,8 +8,10 @@
 #import "GLFormat.h"
 #import "GLSort.h"
 #import "GLTheme.h"
+#import "GLPrompt.h"
+#import <math.h>
 
-@interface GLListViewController () <UIActionSheetDelegate>
+@interface GLListViewController ()
 @property (nonatomic, strong) NSArray *items;
 @property (nonatomic, strong) NSArray *visibleItems;
 @property (nonatomic, strong) NSArray *sectionTitles;  // Nil for a flat list
@@ -20,7 +22,6 @@
 @property (nonatomic) BOOL loaded;
 @property (nonatomic, strong) NSArray *menuTracks;
 @property (nonatomic, strong) id menuItem;
-@property (nonatomic, strong) UIActionSheet *confirmSheet;
 @end
 
 @implementation GLListViewController
@@ -33,12 +34,16 @@
     [super viewDidLoad];
     GLStyleTable(self.tableView);
     self.tableView.rowHeight = [GLTrackCell height];
-    self.searchBar = [[UISearchBar alloc] initWithFrame:CGRectMake(0, 0, 320, 44)];
+    CGFloat searchHeight = GLUsesModernAppearance() ? 48 : 44;
+    self.searchBar = [[UISearchBar alloc] initWithFrame:CGRectMake(0, 0, 320, searchHeight)];
+    GLStyleSearchBar(self.searchBar);
     self.searchBar.delegate = self;
+    self.searchBar.autoresizingMask = UIViewAutoresizingFlexibleWidth;
     self.searchBar.placeholder = @"Search";
-    self.tableView.tableHeaderView = self.searchBar;
-    // Hide the search box under the bar until the owner pulls the list down.
-    self.tableView.contentOffset = CGPointMake(0, 44);
+    self.tableView.tableHeaderView = [self tableHeaderViewForSearchBar:self.searchBar];
+    // Most list tabs keep search tucked away until the list is pulled down.
+    CGFloat initialSearchOffset = [self startsWithSearchBarVisible] ? 0 : searchHeight;
+    self.tableView.contentOffset = CGPointMake(0, initialSearchOffset);
     self.emptyLabel = [UILabel new];
     self.emptyLabel.font = GLFont(15);
     self.emptyLabel.textColor = GLSecondaryTextColor();
@@ -63,7 +68,16 @@
 
 - (void)viewDidLayoutSubviews {
     [super viewDidLayoutSubviews];
-    self.emptyLabel.frame = CGRectMake(30, 90, self.tableView.bounds.size.width - 60, 120);
+    CGFloat width = self.tableView.bounds.size.width;
+    CGFloat searchWidth = [self searchBarWidthForAvailableWidth:width];
+    if (fabs(self.searchBar.frame.size.width - searchWidth) > 0.5) {
+        CGRect searchFrame = self.searchBar.frame;
+        searchFrame.size.width = searchWidth;
+        self.searchBar.frame = searchFrame;
+        self.tableView.tableHeaderView = [self tableHeaderViewForSearchBar:self.searchBar];
+    }
+    self.emptyLabel.frame = CGRectMake(30, MAX(self.searchBar.bounds.size.height,
+                                               (self.tableView.bounds.size.height - 120) / 2), width - 60, 120);
 }
 
 #pragma mark Loading
@@ -168,6 +182,18 @@
     return NO;
 }
 
+- (CGFloat)searchBarWidthForAvailableWidth:(CGFloat)width {
+    return width;
+}
+
+- (BOOL)startsWithSearchBarVisible {
+    return NO;
+}
+
+- (UIView *)tableHeaderViewForSearchBar:(UISearchBar *)searchBar {
+    return searchBar;
+}
+
 - (NSArray *)tracksForItem:(id)item {
     if ([item isKindOfClass:[GLTrack class]]) return @[ item ];
     if ([item isKindOfClass:[GLAlbum class]]) return [[GLLibrary shared] tracksOfAlbum:[item key]];
@@ -185,15 +211,17 @@
     if (!tracks.count) return;
     self.menuTracks = tracks;
     self.menuItem = item;
-    UIActionSheet *sheet = [[UIActionSheet alloc] initWithTitle:[self titleOfItem:item] delegate:self
-                                              cancelButtonTitle:nil destructiveButtonTitle:nil
-                                              otherButtonTitles:@"Play Next", @"Add to Queue", @"Add to Playlist", nil];
-    // A playlist only points to its files. Its menu does not delete them.
+    NSMutableArray *titles = [NSMutableArray arrayWithArray:@[@"Play Next", @"Add to Queue", @"Add to Playlist"]];
+    NSInteger destructiveIndex = -1;
     if (![item isKindOfClass:[GLPlaylist class]]) {
-        sheet.destructiveButtonIndex = [sheet addButtonWithTitle:@"Delete from the Phone"];
+        destructiveIndex = titles.count;
+        [titles addObject:@"Delete from the Phone"];
     }
-    sheet.cancelButtonIndex = [sheet addButtonWithTitle:@"Cancel"];
-    [sheet showFromTabBar:self.tabBarController.tabBar];
+    NSInteger cancelIndex = titles.count;
+    [titles addObject:@"Cancel"];
+    GLShowChoice(self, [self titleOfItem:item], titles, destructiveIndex, cancelIndex, ^(NSInteger index) {
+        [self handleMenuAction:index];
+    });
 }
 
 - (NSString *)titleOfItem:(id)item {
@@ -201,26 +229,20 @@
     return [item valueForKey:[item isKindOfClass:[GLPlaylist class]] ? @"name" : @"title"];
 }
 
-- (void)actionSheet:(UIActionSheet *)sheet clickedButtonAtIndex:(NSInteger)index {
-    if (sheet == self.confirmSheet) {
-        self.confirmSheet = nil;
-        if (index == sheet.destructiveButtonIndex) [self deleteItem:self.menuItem tracks:self.menuTracks];
-        self.menuTracks = nil;
-        self.menuItem = nil;
-        return;
-    }
-    if (index == sheet.destructiveButtonIndex) {
-        // The delete cannot be undone. Ask again.
+- (void)handleMenuAction:(NSInteger)index {
+    if (index == 3 && ![self.menuItem isKindOfClass:[GLPlaylist class]]) {
         NSString *what = GLCountText((NSInteger)self.menuTracks.count, @"file");
         NSString *title = [NSString stringWithFormat:@"Delete %@ from the phone? This cannot be undone.", what];
-        self.confirmSheet = [[UIActionSheet alloc] initWithTitle:title delegate:self cancelButtonTitle:@"Cancel"
-                                          destructiveButtonTitle:@"Delete" otherButtonTitles:nil];
-        [self.confirmSheet showFromTabBar:self.tabBarController.tabBar];
+        GLShowChoice(self, title, @[@"Cancel", @"Delete"], 1, 0, ^(NSInteger selected) {
+            if (selected == 1) [self deleteItem:self.menuItem tracks:self.menuTracks];
+            self.menuTracks = nil;
+            self.menuItem = nil;
+        });
         return;
     }
     if (index == 0) [[GLPlayback shared] playNext:self.menuTracks];
     if (index == 1) [[GLPlayback shared] addToQueue:self.menuTracks];
-    if (index == 2) [GLPlaylistPicker addTracks:self.menuTracks fromView:self.tabBarController.view];
+    if (index == 2) [GLPlaylistPicker addTracks:self.menuTracks presenter:self];
     self.menuTracks = nil;
     self.menuItem = nil;
 }
@@ -270,7 +292,8 @@
 
 - (UIView *)tableView:(UITableView *)tableView viewForHeaderInSection:(NSInteger)section {
     if (!self.sectionTitles) return nil;
-    UILabel *label = [[UILabel alloc] initWithFrame:CGRectMake(0, 0, 320, 24)];
+    UILabel *label = [[UILabel alloc] initWithFrame:CGRectMake(0, 0, tableView.bounds.size.width, 24)];
+    label.autoresizingMask = UIViewAutoresizingFlexibleWidth;
     label.backgroundColor = GLSurfaceColor();
     label.textColor = GLAccentColor();
     label.font = GLBoldFont(13);

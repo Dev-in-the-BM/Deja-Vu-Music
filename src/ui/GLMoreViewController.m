@@ -73,6 +73,10 @@
         cell.textLabel.textColor = GLTextColor();
         cell.textLabel.backgroundColor = [UIColor clearColor];
         cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
+        UIView *selected = [UIView new];
+        selected.backgroundColor = GLUsesDarkAppearance() ? [UIColor colorWithWhite:1 alpha:0.08]
+                                                          : [UIColor colorWithWhite:0 alpha:0.06];
+        cell.selectedBackgroundView = selected;
     }
     if (indexPath.section == 0) {
         cell.textLabel.text = [GLSettings titleForTabBarItem:self.hiddenTabs[indexPath.row]];

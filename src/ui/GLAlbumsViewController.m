@@ -25,7 +25,7 @@
         _art.actions = @{ @"contents": [NSNull null] };
         [self.contentView.layer addSublayer:_art];
         _albumTitle = [UILabel new];
-        _albumTitle.font = GLBoldFont(15);
+        _albumTitle.font = GLBoldFont(GLUsesModernAppearance() ? 16 : 15);
         _albumTitle.textColor = GLTextColor();
         _albumTitle.backgroundColor = GLBackgroundColor();
         [self.contentView addSubview:_albumTitle];
@@ -34,6 +34,10 @@
         _artist.textColor = GLSecondaryTextColor();
         _artist.backgroundColor = GLBackgroundColor();
         [self.contentView addSubview:_artist];
+        UIView *selected = [UIView new];
+        selected.backgroundColor = GLUsesDarkAppearance() ? [UIColor colorWithWhite:1 alpha:0.08]
+                                                          : [UIColor colorWithWhite:0 alpha:0.06];
+        self.selectedBackgroundView = selected;
     }
     return self;
 }
@@ -41,8 +45,10 @@
 - (void)layoutSubviews {
     [super layoutSubviews];
     CGFloat height = self.contentView.bounds.size.height;
-    _art.frame = CGRectMake(10, (height - 52) / 2, 52, 52);
-    CGFloat x = 74;
+    CGFloat artSize = GLUsesModernAppearance() ? 60 : 52;
+    CGFloat left = GLUsesModernAppearance() ? 14 : 10;
+    _art.frame = CGRectMake(left, (height - artSize) / 2, artSize, artSize);
+    CGFloat x = left + artSize + (GLUsesModernAppearance() ? 16 : 12);
     CGFloat width = MAX(0, self.contentView.bounds.size.width - x - 10);
     _albumTitle.frame = CGRectMake(x, (height - 38) / 2, width, 20);
     _artist.frame = CGRectMake(x, (height - 38) / 2 + 20, width, 18);
@@ -78,17 +84,18 @@
     [super viewDidLoad];
     self.view.backgroundColor = GLBackgroundColor();
     CGRect bounds = self.view.bounds;
-    self.searchBar = [[UISearchBar alloc] initWithFrame:CGRectMake(0, 0, bounds.size.width, 44)];
+    CGFloat searchHeight = GLUsesModernAppearance() ? 48 : 44;
+    self.searchBar = [[UISearchBar alloc] initWithFrame:CGRectMake(0, 0, bounds.size.width, searchHeight)];
+    GLStyleSearchBar(self.searchBar);
     self.searchBar.delegate = self;
     self.searchBar.placeholder = @"Search albums";
     self.searchBar.autoresizingMask = UIViewAutoresizingFlexibleWidth;
     [self.view addSubview:self.searchBar];
-    self.table = [[UITableView alloc] initWithFrame:CGRectMake(0, 44, bounds.size.width, bounds.size.height - 44)
+    self.table = [[UITableView alloc] initWithFrame:CGRectMake(0, searchHeight, bounds.size.width,
+                                                               bounds.size.height - searchHeight)
                                               style:UITableViewStylePlain];
     self.table.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
-    self.table.backgroundColor = GLBackgroundColor();
-    self.table.separatorColor = GLSurfaceColor();
-    self.table.indicatorStyle = UIScrollViewIndicatorStyleWhite;
+    GLStyleTable(self.table);
     self.table.dataSource = self;
     self.table.delegate = self;
     [self.view addSubview:self.table];
@@ -107,6 +114,15 @@
 
 - (void)dealloc {
     [[NSNotificationCenter defaultCenter] removeObserver:self];
+}
+
+- (void)viewDidLayoutSubviews {
+    [super viewDidLayoutSubviews];
+    CGFloat width = self.view.bounds.size.width;
+    CGFloat searchHeight = GLUsesModernAppearance() ? 48 : 44;
+    self.searchBar.frame = CGRectMake(0, 0, width, searchHeight);
+    self.table.frame = CGRectMake(0, searchHeight, width, MAX(0, self.view.bounds.size.height - searchHeight));
+    self.emptyLabel.frame = CGRectMake(30, MAX(50, (self.view.bounds.size.height - 60) / 2), width - 60, 60);
 }
 
 - (void)reload {
@@ -139,7 +155,7 @@
 }
 
 - (CGFloat)tableView:(UITableView *)tableView heightForRowAtIndexPath:(NSIndexPath *)indexPath {
-    return 70;
+    return GLUsesModernAppearance() ? 82 : 70;
 }
 
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath {
@@ -149,7 +165,7 @@
     GLAlbum *album = [self.visibleAlbums objectAtIndex:indexPath.row];
     cell.albumTitle.text = album.title;
     cell.artist.text = album.artist;
-    [[GLImageLoader shared] showArtOfAlbum:album.key path:album.artPath points:52 inLayer:cell.art];
+    [[GLImageLoader shared] showArtOfAlbum:album.key path:album.artPath points:GLUsesModernAppearance() ? 60 : 52 inLayer:cell.art];
     return cell;
 }
 

@@ -80,8 +80,8 @@ IOS_LD="$PWD/build/apple-toolchain/bin/x86_64-apple-darwin13.4.0-ld" \
 IOS_DEVICE=ipod scripts/install.sh
 ```
 
-The old iOS device has no `open` command. After installation, launch Groovelet
-by tapping its SpringBoard icon. The script deliberately reports this instead
+The old iOS device has no `open` command. After installation, launch Replay
+Music by tapping its SpringBoard icon. The script deliberately reports this instead
 of failing while trying to launch it.
 
 ## Current device state

@@ -7,7 +7,7 @@
 _Native UIKit, gapless, light on the A5 chip_
 
 ![iOS 6](https://img.shields.io/badge/ios_6.1-ffb347?style=for-the-badge&logo=apple&logoColor=111111)
-![armv7](https://img.shields.io/badge/armv7-ff6b4a?style=for-the-badge&logoColor=111111)
+![armv7](https://img.shields.io/badge/armv7-007aff?style=for-the-badge&logoColor=111111)
 ![Objective-C](https://img.shields.io/badge/objective--c-fb7a86?style=for-the-badge&logoColor=111111)
 ![FFmpeg](https://img.shields.io/badge/ffmpeg_7.1-f472b6?style=for-the-badge&logo=ffmpeg&logoColor=111111)
 ![Cydia](https://img.shields.io/badge/cydia-3a3a3a?style=for-the-badge&logoColor=111111)
@@ -114,10 +114,10 @@ You need an iPhone, iPod touch, or iPad with iOS 6 and a jailbreak.
 1. Download the `.deb` file from the
    [latest release](https://github.com/Stiven-Gjekaj/Groovelet/releases/latest).
 2. Copy it to the phone, for example with `scp` to `/tmp/`.
-3. On the phone, as root: `dpkg -i /tmp/io.github.stivengjekaj.groovelet_*.deb`.
+3. On the phone, as root: `dpkg -i /tmp/quest.devinthebm.dejavu.music_*.deb`.
 
-The Groovelet icon comes on the home screen. To remove the app:
-`dpkg -r io.github.stivengjekaj.groovelet`.
+The Deja Vu Music icon appears on the home screen. To remove the app:
+`dpkg -r quest.devinthebm.dejavu.music`.
 
 On iOS 7 or later, or with an APT that has TLS 1.2, you can also add the
 Cydia source `https://stiven-gjekaj.github.io/cydia/`. Cydia then shows the
@@ -168,7 +168,7 @@ Available commands:
 
 | Command | Result |
 | ------- | ------ |
-| `scripts/app.sh` | `build/Groovelet.app`. It builds FFmpeg first when necessary. |
+| `scripts/app.sh` | `build/Deja Vu Music.app`. It builds FFmpeg first when necessary. |
 | `scripts/deb.sh` | The Cydia package in `build/` |
 | `scripts/test.sh` | The tests, on the Mac |
 | `scripts/test.sh --phone` | The tests, on the phone, also the audio tests |

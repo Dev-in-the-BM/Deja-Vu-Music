@@ -7,6 +7,7 @@
 #import "GLSettings.h"
 #import "GLTextViewController.h"
 #import "GLTheme.h"
+#import "GLPrompt.h"
 #import "GLPaths.h"
 
 typedef NS_ENUM(NSInteger, GLSettingsSection) {
@@ -16,6 +17,10 @@ typedef NS_ENUM(NSInteger, GLSettingsSection) {
     GLSectionAbout,
     GLSectionCount,
 };
+
+static NSInteger GLAppearanceSection(void) { return GLUsesModernAppearance() ? 2 : NSNotFound; }
+static NSInteger GLLibrarySection(void) { return GLUsesModernAppearance() ? 3 : 2; }
+static NSInteger GLAboutSection(void) { return GLUsesModernAppearance() ? 4 : 3; }
 
 @interface GLMusicFoldersViewController : UITableViewController
 @property (nonatomic, strong) NSArray *folders;
@@ -150,17 +155,14 @@ typedef NS_ENUM(NSInteger, GLSettingsSection) {
     NSString *item = self.orderedItems[indexPath.row];
     if ([self.selectedItems containsObject:item]) {
         if (self.selectedItems.count == 1) {
-            [[[UIAlertView alloc] initWithTitle:@"Keep one tab"
-                                        message:@"At least one destination must stay in the tab bar."
-                                       delegate:nil cancelButtonTitle:@"OK" otherButtonTitles:nil] show];
+            GLShowAlert(self, @"Keep one tab", @"At least one destination must stay in the tab bar.", @"OK");
             return;
         }
         [self.selectedItems removeObject:item];
     } else {
         if (self.selectedItems.count == 5) {
-            [[[UIAlertView alloc] initWithTitle:@"Tab bar is full"
-                                        message:@"Choose up to five destinations. Other destinations stay in More."
-                                       delegate:nil cancelButtonTitle:@"OK" otherButtonTitles:nil] show];
+            GLShowAlert(self, @"Tab bar is full", @"Choose up to five destinations. Other destinations stay in More.",
+                        @"OK");
             return;
         }
         [self.selectedItems addObject:item];
@@ -226,20 +228,25 @@ typedef NS_ENUM(NSInteger, GLSettingsSection) {
 }
 
 - (NSInteger)numberOfSectionsInTableView:(UITableView *)tableView {
-    return GLSectionCount;
+    return GLSectionCount + (GLUsesModernAppearance() ? 1 : 0);
 }
 
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section {
-    if (section == GLSectionSound || section == GLSectionNavigation) return 1;
+    if (section == GLSectionSound) return GLUsesModernAppearance() ? 2 : 1;
+    if (section == GLSectionNavigation || (GLUsesModernAppearance() && section == GLAppearanceSection())) return 1;
     return 3;
 }
 
 - (NSString *)tableView:(UITableView *)tableView titleForHeaderInSection:(NSInteger)section {
-    return @[ @"Sound", @"Navigation", @"Library", @"About" ][section];
+    NSArray *sections = GLUsesModernAppearance()
+        ? @[ @"Sound", @"Navigation", @"Appearance", @"Library", @"About" ]
+        : @[ @"Sound", @"Navigation", @"Library", @"About" ];
+    return sections[section];
 }
 
 - (UIView *)tableView:(UITableView *)tableView viewForHeaderInSection:(NSInteger)section {
-    UILabel *label = [[UILabel alloc] initWithFrame:CGRectMake(0, 0, 320, 36)];
+    UILabel *label = [[UILabel alloc] initWithFrame:CGRectMake(0, 0, tableView.bounds.size.width, 36)];
+    label.autoresizingMask = UIViewAutoresizingFlexibleWidth;
     label.backgroundColor = [UIColor clearColor];
     label.textColor = GLSecondaryTextColor();
     label.font = GLBoldFont(13);
@@ -278,6 +285,11 @@ typedef NS_ENUM(NSInteger, GLSettingsSection) {
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath {
     GLSettings *settings = [GLSettings shared];
     if (indexPath.section == GLSectionSound) {
+        if (indexPath.row == 1) {
+            return [self switchCellWithTitle:@"7-second skip buttons"
+                                          on:settings.showsSevenSecondSkipButtons
+                                      action:@selector(toggleSevenSecondSkips:)];
+        }
         UITableViewCell *cell = [self cellWithTitle:@"ReplayGain" detail:nil];
         UISegmentedControl *control = [[UISegmentedControl alloc] initWithItems:@[ @"Off", @"Track", @"Album" ]];
         control.segmentedControlStyle = UISegmentedControlStyleBar;
@@ -295,7 +307,13 @@ typedef NS_ENUM(NSInteger, GLSettingsSection) {
         cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
         return cell;
     }
-    if (indexPath.section == GLSectionLibrary) {
+    if (GLUsesModernAppearance() && indexPath.section == GLAppearanceSection()) {
+        UITableViewCell *cell = [self cellWithTitle:@"Appearance"
+                                             detail:GLCurrentThemeStyle() == GLThemeStyleDark ? @"Dark" : @"Light"];
+        cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
+        return cell;
+    }
+    if (indexPath.section == GLLibrarySection()) {
         switch (indexPath.row) {
             case 0:
                 return [self switchCellWithTitle:@"Sort without \"The\"" on:settings.ignoreArticles
@@ -328,7 +346,7 @@ typedef NS_ENUM(NSInteger, GLSettingsSection) {
             return cell;
         }
         default:
-            return [self cellWithTitle:@"Groovelet on GitHub" detail:nil];
+            return [self cellWithTitle:@"Deja Vu Music project" detail:nil];
     }
 }
 
@@ -341,32 +359,41 @@ typedef NS_ENUM(NSInteger, GLSettingsSection) {
     [GLSettings shared].ignoreArticles = control.on;
 }
 
+- (void)toggleSevenSecondSkips:(UISwitch *)control {
+    [GLSettings shared].showsSevenSecondSkipButtons = control.on;
+}
+
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath {
     [tableView deselectRowAtIndexPath:indexPath animated:YES];
     if (indexPath.section == GLSectionNavigation) {
         [self.navigationController pushViewController:[GLTabBarSettingsViewController new] animated:YES];
-    } else if (indexPath.section == GLSectionLibrary && indexPath.row == 1) {
+    } else if (GLUsesModernAppearance() && indexPath.section == GLAppearanceSection()) {
+        GLShowChoice(self, @"Appearance", @[@"Light", @"Dark", @"Cancel"], -1, 2, ^(NSInteger choice) {
+            if (choice == 0) GLSetThemeStyle(GLThemeStyleLight);
+            else if (choice == 1) GLSetThemeStyle(GLThemeStyleDark);
+        });
+    } else if (indexPath.section == GLLibrarySection() && indexPath.row == 1) {
         [self.navigationController pushViewController:[GLMusicFoldersViewController new] animated:YES];
-    } else if (indexPath.section == GLSectionLibrary && indexPath.row == 2) {
+    } else if (indexPath.section == GLLibrarySection() && indexPath.row == 2) {
         // This scan reads each file again, and makes the art again.
         [[GLArtCache shared] clear];
         [[GLImageLoader shared] clear];
         [[GLLibraryUpdater shared] scanAllFiles];
-    } else if (indexPath.section == GLSectionAbout && indexPath.row == 1) {
+    } else if (indexPath.section == GLAboutSection() && indexPath.row == 1) {
         [self.navigationController pushViewController:[[GLTextViewController alloc] initWithTitle:@"Licences"
                                                                                              text:[self licences]]
                                              animated:YES];
-    } else if (indexPath.section == GLSectionAbout && indexPath.row == 2) {
+    } else if (indexPath.section == GLAboutSection() && indexPath.row == 2) {
         [[UIApplication sharedApplication] openURL:[NSURL URLWithString:@"https://github.com/Stiven-Gjekaj/Groovelet"]];
     }
 }
 
 - (NSString *)licences {
     NSMutableString *text = [NSMutableString string];
-    [text appendString:@"Groovelet is free software under the MIT licence.\n\n"
+    [text appendString:@"Deja Vu Music is free software under the MIT licence.\n\n"
                        @"It uses FFmpeg 7.1.1 under the LGPL 2.1. The app loads FFmpeg as the library "
                        @"libglffmpeg.dylib, which you can replace. The source of FFmpeg is at ffmpeg.org, and "
-                       @"scripts/ffmpeg.sh in the repository of Groovelet builds it.\n\n"
+                       @"scripts/ffmpeg.sh in the project repository builds it.\n\n"
                        @"It uses the Inter font under the SIL Open Font License 1.1.\n\n"];
     for (NSString *name in @[ @"Inter-OFL.txt", @"FFmpeg-LGPL-2.1.txt" ]) {
         NSString *path = [[NSBundle mainBundle] pathForResource:name.stringByDeletingPathExtension ofType:@"txt"];

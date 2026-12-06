@@ -1,10 +1,10 @@
 #!/bin/sh
 set -e
 
-APP=/Applications/Groovelet.app
+APP="/Applications/Deja Vu Music.app"
 LDID=$(command -v ldid 2>/dev/null || true)
 if [ -z "$LDID" ]; then
-    echo "Groovelet: ldid is required to sign the app executable." >&2
+    echo "Deja Vu Music: ldid is required to sign the app executable." >&2
     exit 1
 fi
 
@@ -13,7 +13,7 @@ fi
 for file in "$APP"/*.dylib; do
     [ -f "$file" ] && "$LDID" -S "$file"
 done
-"$LDID" "-S$APP/Groovelet.entitlements.plist" "$APP/Groovelet"
+"$LDID" "-S$APP/Groovelet.entitlements.plist" "$APP/ReplayMusic"
 
 # Show the new icon on the home screen. uicache runs as the mobile user,
 # because SpringBoard reads the cache of that user.
