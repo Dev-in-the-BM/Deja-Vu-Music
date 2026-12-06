@@ -33,7 +33,7 @@ This is how Groovelet currently looks on the iPhone 5c:
 <p align="center"><i>Songs</i></p>
 </td>
 <td width="33%" valign="top">
-<img src="assets/screenshots/now-playing.png" alt="Deja Vu Music Now Playing screen with album art, track details, seek bar, rounded transport controls, and a compact action bar">
+<img src="assets/screenshots/nowplaying.png" alt="Deja Vu Music Now Playing screen with album art, track details, seek bar, rounded transport controls, and a compact action bar">
 <p align="center"><i>Now Playing</i></p>
 </td>
 </tr>
@@ -43,13 +43,17 @@ This is how Deja Vu Music looks on the iPod touch 3rd generation running iOS 5.1
 
 <table>
 <tr>
-<td width="50%" valign="top">
+<td width="33%" valign="top">
 <img src="assets/screenshots/ipod-artists.png" alt="Deja Vu Music Artists screen on iPod touch 3rd generation running iOS 5.1.1">
 <p align="center"><i>Artists</i></p>
 </td>
-<td width="50%" valign="top">
+<td width="33%" valign="top">
 <img src="assets/screenshots/ipod-folders.png" alt="Deja Vu Music Folders screen on iPod touch 3rd generation running iOS 5.1.1">
 <p align="center"><i>Folders</i></p>
+</td>
+<td width="33%" valign="top">
+<img src="assets/screenshots/ipod-now-playing.png" alt="Deja Vu Music Now Playing screen on iPod touch 3rd generation running iOS 5.1.1">
+<p align="center"><i>Now Playing</i></p>
 </td>
 </tr>
 </table>
@@ -62,7 +66,7 @@ It was tested on an iPhone 5c and iPod touch 3rd Generation.
 
 ## Overview
 
-**Deja Vu Music**, is a musid player for jailbroken 32-bit iPhones and iPods.
+**Deja Vu Music**, is a music player for jailbroken 32-bit iPhones and iPods.
 It keeps an iOS 5.1 deployment target and includes compatibility work through iOS 10.
 The interface retains a legacy appearance on iOS 5–6 and adapts to iOS 7–10 with a modern layout, standard Apple blue accents, and a Light/Dark appearance setting.
 
@@ -130,7 +134,7 @@ To support the original Groovelet author, visit his Ko-fi page.
 
 ## Licence
 
-MIT. See [LICENSE](LICENSE). Groovelet uses FFmpeg under the LGPL 2.1 and the
+GPLv2. See [LICENSE](LICENSE). Deja Vu Music uses FFmpeg under the LGPL 2.1 and the
 Inter font under the SIL Open Font License 1.1. The texts are in
 [licenses/](licenses).
 
