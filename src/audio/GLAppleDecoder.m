@@ -1,11 +1,13 @@
 #import "GLAppleDecoder.h"
 #import "GLMP3.h"
+#import "GLLog.h"
 #include <AudioToolbox/AudioToolbox.h>
 
 @interface GLAppleDecoder ()
 @property (nonatomic) ExtAudioFileRef file;
 @property (nonatomic) double fileRate;
 @property (nonatomic) double duration;
+@property (nonatomic, copy) NSString *path;
 @end
 
 @implementation GLAppleDecoder
@@ -44,6 +46,7 @@
     decoder.file = file;
     decoder.fileRate = fileFormat.mSampleRate;
     decoder.duration = frames / fileFormat.mSampleRate;
+    decoder.path = path;
     // iOS can get the length of an MP3 file wrong. Its own header is exact.
     if ([path.pathExtension.lowercaseString isEqualToString:@"mp3"]) {
         double exact = GLMP3Duration(path);
@@ -64,6 +67,9 @@
     list.mBuffers[0].mData = buffer;
     UInt32 count = (UInt32)frames;
     OSStatus status = ExtAudioFileRead(self.file, &count, &list);
+    if (status != noErr || count == 0) {
+        GLLog(@"Apple decoder read %@: status=%d frames=%u", self.path, (int)status, (unsigned)count);
+    }
     if (status != noErr) return -1;
     return count;
 }
