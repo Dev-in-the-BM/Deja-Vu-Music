@@ -20,6 +20,7 @@
     UITextView *view = [[UITextView alloc] initWithFrame:self.view.bounds];
     view.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
     view.editable = NO;
+    view.dataDetectorTypes = UIDataDetectorTypeLink;
     view.backgroundColor = GLBackgroundColor();
     view.textColor = GLTextColor();
     view.font = GLFont(12);

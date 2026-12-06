@@ -256,6 +256,10 @@ static NSInteger GLAboutSection(void) { return 4; }
     return 40;
 }
 
+- (CGFloat)tableView:(UITableView *)tableView heightForRowAtIndexPath:(NSIndexPath *)indexPath {
+    return indexPath.section == GLAboutSection() && indexPath.row == 2 ? 62 : 44;
+}
+
 - (UITableViewCell *)cellWithTitle:(NSString *)title detail:(NSString *)detail {
     UITableViewCell *cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:nil];
     cell.backgroundColor = GLSurfaceColor();
@@ -343,8 +347,20 @@ static NSInteger GLAboutSection(void) { return 4; }
             cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
             return cell;
         }
-        default:
-            return [self cellWithTitle:@"Deja Vu Music project" detail:nil];
+        default: {
+            UITableViewCell *cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:nil];
+            cell.backgroundColor = GLSurfaceColor();
+            cell.textLabel.text = @"Deja Vu Music by Dev-in-the-BM";
+            cell.textLabel.font = GLBoldFont(15);
+            cell.textLabel.textColor = GLTextColor();
+            cell.textLabel.backgroundColor = [UIColor clearColor];
+            cell.detailTextLabel.text = @"A fork of Groovelet by Stiven Gjekaj";
+            cell.detailTextLabel.font = GLFont(12);
+            cell.detailTextLabel.textColor = GLSecondaryTextColor();
+            cell.detailTextLabel.backgroundColor = [UIColor clearColor];
+            cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
+            return cell;
+        }
     }
 }
 
@@ -382,7 +398,17 @@ static NSInteger GLAboutSection(void) { return 4; }
                                                                                              text:[self licences]]
                                              animated:YES];
     } else if (indexPath.section == GLAboutSection() && indexPath.row == 2) {
-        [[UIApplication sharedApplication] openURL:[NSURL URLWithString:@"https://github.com/Stiven-Gjekaj/Groovelet"]];
+        NSString *about = @"Deja Vu Music\nby Dev-in-the-BM\n\n"
+                          @"GitHub repository:\n"
+                          @"https://github.com/Dev-in-the-BM/Groovelet-iOs-5\n\n"
+                          @"This is a fork of Groovelet, originally created by Stiven Gjekaj.\n\n"
+                          @"Original author:\n"
+                          @"https://github.com/Stiven-Gjekaj\n\n"
+                          @"Original Groovelet project:\n"
+                          @"https://github.com/Stiven-Gjekaj/Groovelet";
+        [self.navigationController pushViewController:[[GLTextViewController alloc] initWithTitle:@"About Deja Vu Music"
+                                                                                              text:about]
+                                             animated:YES];
     }
 }
 
