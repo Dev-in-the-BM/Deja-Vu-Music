@@ -1,5 +1,6 @@
 #import "GLAppleDecoder.h"
 #import "GLMP3.h"
+#import "GLFFmpegDecoder.h"
 #import "GLLog.h"
 #include <AudioToolbox/AudioToolbox.h>
 
@@ -8,6 +9,10 @@
 @property (nonatomic) double fileRate;
 @property (nonatomic) double duration;
 @property (nonatomic, copy) NSString *path;
+@property (nonatomic, strong) id<GLDecoder> ffmpegFallback;
+@property (nonatomic) int64_t outputFramesRead;
+@property (nonatomic) BOOL fallbackAttempted;
+- (BOOL)startFFmpegFallback;
 @end
 
 @implementation GLAppleDecoder
@@ -60,6 +65,12 @@
 }
 
 - (NSInteger)readFrames:(int16_t *)buffer count:(NSUInteger)frames {
+    if (self.ffmpegFallback) {
+        NSInteger n = [self.ffmpegFallback readFrames:buffer count:frames];
+        if (n > 0) self.outputFramesRead += n;
+        return n;
+    }
+
     AudioBufferList list;
     list.mNumberBuffers = 1;
     list.mBuffers[0].mNumberChannels = GLOutputChannels;
@@ -70,14 +81,52 @@
     if (status != noErr || count == 0) {
         GLLog(@"Apple decoder read %@: status=%d frames=%u", self.path, (int)status, (unsigned)count);
     }
+    if (status == kExtAudioFileError_MaxPacketSizeUnknown) {
+        if (count > 0) {
+            self.outputFramesRead += count;
+            [self startFFmpegFallback];
+            return count;
+        }
+        if ([self startFFmpegFallback]) return [self readFrames:buffer count:frames];
+        return -1;
+    }
     if (status != noErr) return -1;
+    self.outputFramesRead += count;
     return count;
 }
 
+- (BOOL)startFFmpegFallback {
+    if (self.ffmpegFallback) return YES;
+    if (self.fallbackAttempted) return NO;
+    self.fallbackAttempted = YES;
+
+    NSError *error = nil;
+    id<GLDecoder> decoder = [GLFFmpegDecoder decoderWithPath:self.path error:&error];
+    if (!decoder) {
+        GLLog(@"FFmpeg fallback could not open %@: %@", self.path, error.localizedDescription);
+        return NO;
+    }
+    double time = (double)self.outputFramesRead / GLOutputRate;
+    if (time > 0 && ![decoder seekToTime:time]) {
+        GLLog(@"FFmpeg fallback could not seek %@ to %.3f s", self.path, time);
+        return NO;
+    }
+    self.ffmpegFallback = decoder;
+    GLLog(@"FFmpeg fallback for %@ at %.3f s", self.path, time);
+    return YES;
+}
+
 - (BOOL)seekToTime:(double)seconds {
+    if (self.ffmpegFallback) {
+        BOOL success = [self.ffmpegFallback seekToTime:seconds];
+        if (success) self.outputFramesRead = (int64_t)llround(MAX(0, seconds) * GLOutputRate);
+        return success;
+    }
     // The offset is in the frames of the file, not in the frames of the output.
     SInt64 frame = (SInt64)llround(MAX(0, seconds) * self.fileRate);
-    return ExtAudioFileSeek(self.file, frame) == noErr;
+    BOOL success = ExtAudioFileSeek(self.file, frame) == noErr;
+    if (success) self.outputFramesRead = (int64_t)llround(MAX(0, seconds) * GLOutputRate);
+    return success;
 }
 
 @end

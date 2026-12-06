@@ -1,5 +1,6 @@
 #import "GLFFmpegDecoder.h"
 #include <libavcodec/avcodec.h>
+#include <libavcodec/defs.h>
 #include <libavformat/avformat.h>
 #include <libavutil/channel_layout.h>
 #include <libavutil/opt.h>
@@ -58,6 +59,9 @@ static NSError *GLFFmpegError(int code) {
     if (!_codec) return AVERROR(ENOMEM);
     result = avcodec_parameters_to_context(_codec, stream->codecpar);
     if (result < 0) return result;
+    // Keep playable audio around damaged packets instead of treating a single
+    // corrupt AAC packet as a reason to stop the whole track.
+    _codec->err_recognition |= AV_EF_IGNORE_ERR;
     result = avcodec_open2(_codec, codec, NULL);
     if (result < 0) return result;
     if (_codec->ch_layout.order == AV_CHANNEL_ORDER_UNSPEC) {
@@ -118,9 +122,11 @@ static NSError *GLFFmpegError(int code) {
 // Decodes until the pending buffer holds frames. Returns NO at the end or
 // for an error.
 - (BOOL)fillPending:(BOOL *)failed {
+    NSUInteger consecutiveInvalidPackets = 0;
     while (_pendingCount == 0) {
         int result = avcodec_receive_frame(_codec, _frame);
         if (result == 0) {
+            consecutiveInvalidPackets = 0;
             BOOL converted = [self convertFrame:_frame];
             av_frame_unref(_frame);
             if (!converted) {
@@ -133,6 +139,11 @@ static NSError *GLFFmpegError(int code) {
             // Take the last frames out of the resampler.
             if (![self convertFrame:NULL]) *failed = YES;
             return _pendingCount > 0;
+        }
+        if (result == AVERROR_INVALIDDATA) {
+            if (++consecutiveInvalidPackets <= 1024) continue;
+            *failed = YES;
+            return NO;
         }
         if (result != AVERROR(EAGAIN)) {
             *failed = YES;
@@ -149,8 +160,18 @@ static NSError *GLFFmpegError(int code) {
             continue;
         }
         if (_packet->stream_index == _stream) {
-            // A damaged packet is skipped. The next packet can decode.
-            avcodec_send_packet(_codec, _packet);
+            result = avcodec_send_packet(_codec, _packet);
+            if (result == AVERROR_INVALIDDATA) {
+                av_packet_unref(_packet);
+                if (++consecutiveInvalidPackets <= 1024) continue;
+                *failed = YES;
+                return NO;
+            }
+            if (result < 0) {
+                av_packet_unref(_packet);
+                *failed = YES;
+                return NO;
+            }
         }
         av_packet_unref(_packet);
     }

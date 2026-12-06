@@ -1,6 +1,6 @@
-// A decoder that uses FFmpeg. It reads FLAC, Opus, Ogg Vorbis, APE, and
-// WavPack. The resampler of FFmpeg changes the sample rate, the sample
-// format, and the channels into the format of the output.
+// A decoder that uses FFmpeg. It reads FLAC, Opus, Ogg Vorbis, APE, WavPack,
+// and common audio codecs in MP4/M4A fallback files. The resampler changes the
+// sample rate, sample format, and channel layout to the player output format.
 
 #import "GLDecoder.h"
 

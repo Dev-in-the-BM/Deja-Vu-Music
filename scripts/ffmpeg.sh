@@ -1,8 +1,8 @@
 #!/bin/sh
 # Build the audio part of FFmpeg for armv7 iOS 5.1 into build/ffmpeg/.
 # The result is static libraries and headers. It holds only
-# the decoders and the demuxers of the formats that iOS does not read:
-# FLAC, Opus, Vorbis, APE, and WavPack. It also holds the resampler.
+# the decoders and demuxers of formats that iOS does not read, plus MP4/AAC
+# support used when the Apple decoder cannot read an M4A file.
 # FFmpeg is LGPL. The build has no --enable-gpl and no --enable-nonfree.
 # Usage: scripts/ffmpeg.sh
 set -e
@@ -61,9 +61,9 @@ cd "$STAGE"
     --disable-avdevice --disable-avfilter --disable-postproc --disable-swscale \
     --enable-avcodec --enable-avformat --enable-swresample \
     --enable-protocol=file \
-    --enable-demuxer=flac,ogg,ape,wv,matroska \
-    --enable-decoder=flac,opus,vorbis,ape,wavpack \
-    --enable-parser=flac,opus,vorbis \
+    --enable-demuxer=flac,ogg,ape,wv,matroska,mov \
+    --enable-decoder=flac,opus,vorbis,ape,wavpack,aac,alac,mp3 \
+    --enable-parser=flac,opus,vorbis,aac \
     --disable-videotoolbox --disable-audiotoolbox --disable-securetransport \
     --disable-sdl2 --disable-xlib --disable-bzlib --disable-lzma --disable-zlib \
     --disable-iconv --disable-hwaccels --disable-devices --disable-filters \
