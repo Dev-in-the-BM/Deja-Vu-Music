@@ -72,12 +72,17 @@
     [play addTarget:self action:@selector(playAll) forControlEvents:UIControlEventTouchUpInside];
     [header addSubview:play];
     UIButton *shuffle = [UIButton buttonWithType:UIButtonTypeCustom];
-    shuffle.frame = GLUsesModernAppearance() ? CGRectMake(230, 104, 76, 30) : CGRectMake(232, 104, 44, 30);
-    shuffle.layer.cornerRadius = 15;
+    BOOL modern = GLUsesModernAppearance();
+    shuffle.frame = modern ? CGRectMake(230, 104, 76, 30) : CGRectMake(232, 104, 44, 30);
+    shuffle.layer.cornerRadius = modern ? 15 : 6;
     shuffle.accessibilityLabel = @"Shuffle album";
-    shuffle.backgroundColor = GLUsesModernAppearance() ? GLAccentColor() : GLSurfaceColor();
-    [shuffle setImage:GLIconImage(GLIconShuffle, 16, GLUsesModernAppearance() ? GLBackgroundColor() : GLTextColor()) forState:UIControlStateNormal];
-    [shuffle setTitle:GLUsesModernAppearance() ? @"Shuffle" : @"" forState:UIControlStateNormal];
+    shuffle.backgroundColor = modern ? GLAccentColor() : GLSurfaceColor();
+    if (!modern) {
+        shuffle.layer.borderWidth = 1;
+        shuffle.layer.borderColor = GLSeparatorColor().CGColor;
+    }
+    [shuffle setImage:GLIconImage(GLIconShuffle, 16, modern ? GLBackgroundColor() : GLAccentColor()) forState:UIControlStateNormal];
+    [shuffle setTitle:modern ? @"Shuffle" : @"" forState:UIControlStateNormal];
     [shuffle setTitleColor:GLBackgroundColor() forState:UIControlStateNormal];
     shuffle.titleLabel.font = GLBoldFont(12);
     shuffle.imageEdgeInsets = UIEdgeInsetsMake(0, -4, 0, 2);

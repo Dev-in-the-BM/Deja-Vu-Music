@@ -13,6 +13,16 @@
 #import "GLTheme.h"
 #import "GLPrompt.h"
 
+static UIFont *GLPlayerFont(CGFloat size, BOOL bold) {
+    if (GLUsesModernAppearance()) return bold ? GLBoldFont(size) : GLFont(size);
+    return [UIFont fontWithName:(bold ? @"HelveticaNeue-Bold" : @"HelveticaNeue") size:size]
+        ?: (bold ? [UIFont boldSystemFontOfSize:size] : [UIFont systemFontOfSize:size]);
+}
+
+static UIColor *GLPlayerAccentColor(void) {
+    return GLAccentColor();
+}
+
 @interface GLNowPlayingViewController ()
 @property (nonatomic, strong) UIImageView *background;
 @property (nonatomic, strong) CALayer *art;
@@ -29,7 +39,6 @@
 @property (nonatomic, copy) NSString *artKey;
 @property (nonatomic, copy) NSString *favoritePath;
 @property (nonatomic) BOOL scrubbing;
-@property (nonatomic, strong) UIButton *timerButton;
 @property (nonatomic, strong) UILabel *headingLabel;
 @property (nonatomic, strong) UIButton *closeButton;
 @property (nonatomic, strong) UIButton *queueButton;
@@ -39,8 +48,10 @@
 @property (nonatomic, strong) UIButton *rewindButton;
 @property (nonatomic, strong) UIButton *fastForwardButton;
 @property (nonatomic, strong) UIButton *heartButton;
-@property (nonatomic, strong) MPVolumeView *volumeView;
 @property (nonatomic, strong) CALayer *artShadow;
+@property (nonatomic, strong) UIView *classicHeader;
+@property (nonatomic, strong) UIView *classicBackdropTint;
+@property (nonatomic, strong) CAGradientLayer *classicHeaderGradient;
 @property (nonatomic, strong) UIView *airPlayPanel;
 @property (nonatomic, strong) UIView *airPlayDimmer;
 @end
@@ -105,11 +116,28 @@
     self.background.clipsToBounds = YES;
     [self.view addSubview:self.background];
 
+    self.classicBackdropTint = [[UIView alloc] initWithFrame:self.view.bounds];
+    self.classicBackdropTint.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+    self.classicBackdropTint.backgroundColor = [UIColor colorWithWhite:0 alpha:0.28];
+    [self.view addSubview:self.classicBackdropTint];
+
+    self.classicHeader = [[UIView alloc] initWithFrame:CGRectZero];
+    self.classicHeader.userInteractionEnabled = NO;
+    self.classicHeaderGradient = [CAGradientLayer layer];
+    self.classicHeaderGradient.colors = @[
+        (id)[UIColor colorWithWhite:0.29 alpha:0.98].CGColor,
+        (id)[UIColor colorWithWhite:0.10 alpha:0.99].CGColor
+    ];
+    self.classicHeaderGradient.locations = @[ @0, @1 ];
+    [self.classicHeader.layer addSublayer:self.classicHeaderGradient];
+    UIView *headerEdge = [[UIView alloc] initWithFrame:CGRectZero];
+    headerEdge.tag = 9001;
+    [self.classicHeader addSubview:headerEdge];
+    [self.view addSubview:self.classicHeader];
+
     self.closeButton = [self buttonWithIcon:GLIconClose size:24 frame:CGRectMake(4, 2, 44, 44) action:@selector(close)];
     self.headingLabel = [self labelWithFrame:CGRectMake(60, 14, 200, 18) font:GLBoldFont(12)
                                        color:GLSecondaryTextColor()];
-    self.timerButton = [self buttonWithIcon:GLIconTimer size:20 frame:CGRectMake(228, 2, 44, 44)
-                                     action:@selector(chooseSleep)];
     self.queueButton = [self buttonWithIcon:GLIconQueue size:24 frame:CGRectMake(272, 2, 44, 44) action:@selector(showQueue)];
     self.moreButton = [self buttonWithIcon:GLIconMore size:24 frame:CGRectMake(272, 2, 44, 44)
                                     action:@selector(showPlayerActions)];
@@ -136,14 +164,14 @@
     [self.view.layer addSublayer:self.art];
 
     self.titleLabel = [self labelWithFrame:CGRectMake(20, 262, 280, 24)
-                                      font:GLBoldFont(GLUsesModernAppearance() ? 21 : 18) color:GLTextColor()];
+                                      font:GLPlayerFont(GLUsesModernAppearance() ? 21 : 18, YES) color:GLTextColor()];
     self.artistButton = [self textButtonWithFrame:CGRectMake(20, 286, 136, 20) action:@selector(openArtist)];
     self.albumButton = [self textButtonWithFrame:CGRectMake(164, 286, 136, 20) action:@selector(openAlbum)];
 
     self.scrubber = [[UISlider alloc] initWithFrame:CGRectMake(20, 314, 280, 24)];
     [self.scrubber setThumbImage:GLThumbImage(12, GLTextColor()) forState:UIControlStateNormal];
     [self.scrubber setThumbImage:GLThumbImage(16, GLTextColor()) forState:UIControlStateHighlighted];
-    [self.scrubber setMinimumTrackImage:GLBarImage(GLAccentColor()) forState:UIControlStateNormal];
+    [self.scrubber setMinimumTrackImage:GLBarImage(GLPlayerAccentColor()) forState:UIControlStateNormal];
     UIColor *trackColor = GLUsesDarkAppearance() ? [UIColor colorWithWhite:1 alpha:0.25]
                                                   : [UIColor colorWithWhite:0 alpha:0.16];
     [self.scrubber setMaximumTrackImage:GLBarImage(trackColor) forState:UIControlStateNormal];
@@ -171,23 +199,13 @@
     self.fastForwardButton = [self buttonWithIcon:GLIconSeekForward size:22 frame:CGRectZero action:@selector(forwardSeven)];
     self.heartButton = [self buttonWithIcon:GLIconHeart size:22 frame:CGRectZero action:@selector(toggleFavorite)];
 
-    self.volumeView = [[MPVolumeView alloc] initWithFrame:CGRectMake(24, 420, 272, 23)];
-    // iOS 5.1 does not let apps set the images of the system volume slider.
-    [self.view addSubview:self.volumeView];
-    BOOL modern = GLUsesModernAppearance();
     self.shuffleButton.hidden = NO;
     self.repeatButton.hidden = NO;
-    self.timerButton.hidden = modern;
     self.queueButton.hidden = NO;
-    self.moreButton.hidden = !modern;
+    self.moreButton.hidden = NO;
     self.heartButton.hidden = NO;
-    self.volumeView.hidden = modern;
-    if (modern) {
-        self.volumeView.showsVolumeSlider = NO;
-        self.volumeView.showsRouteButton = NO;
-    }
-    self.headingLabel.text = modern ? @"NOW PLAYING" : nil;
-    self.headingLabel.font = GLBoldFont(11);
+    self.headingLabel.text = @"NOW PLAYING";
+    self.headingLabel.font = GLPlayerFont(GLUsesModernAppearance() ? 11 : 12, YES);
 
     UISwipeGestureRecognizer *swipe = [[UISwipeGestureRecognizer alloc] initWithTarget:self action:@selector(close)];
     swipe.direction = UISwipeGestureRecognizerDirectionDown;
@@ -215,56 +233,26 @@
     if (width <= 0 || height <= 0) return;
     if (self.airPlayDimmer) self.airPlayDimmer.frame = self.view.bounds;
     if (self.airPlayPanel) self.airPlayPanel.frame = CGRectMake((width - 190) / 2, height - 126, 190, 54);
-    if (!GLUsesModernAppearance()) {
-        self.art.frame = CGRectMake((width - 200) / 2, 48, 200, 200);
-        self.artShadow.frame = self.art.frame;
-        self.artShadow.shadowPath = [UIBezierPath bezierPathWithRoundedRect:CGRectMake(0, 0, 200, 200)
-                                                                   cornerRadius:6].CGPath;
-        self.titleLabel.frame = CGRectMake(20, 262, width - 40, 24);
-        self.artistButton.frame = CGRectMake(20, 286, (width - 44) / 2, 20);
-        self.albumButton.frame = CGRectMake(width / 2 + 2, 286, (width - 44) / 2, 20);
-        self.scrubber.frame = CGRectMake(20, 314, width - 40, 24);
-        self.elapsedLabel.frame = CGRectMake(20, 338, 80, 14);
-        self.remainingLabel.frame = CGRectMake(width - 100, 338, 80, 14);
-        BOOL skips = [GLSettings shared].showsSevenSecondSkipButtons;
-        CGFloat controlsY = height - 74;
-        CGFloat secondaryY = controlsY - 52;
-        self.shuffleButton.frame = CGRectMake(width * 0.25 - 22, secondaryY, 44, 44);
-        self.heartButton.frame = CGRectMake(width * 0.5 - 22, secondaryY, 44, 44);
-        self.repeatButton.frame = CGRectMake(width * 0.75 - 22, secondaryY, 44, 44);
-        self.rewindButton.hidden = !skips;
-        self.fastForwardButton.hidden = !skips;
-        self.rewindButton.frame = skips ? CGRectMake(width * 0.10 - 22, controlsY + 4, 44, 44) : CGRectZero;
-        self.previousButton.frame = skips ? CGRectMake(width * 0.30 - 24, controlsY + 4, 48, 48)
-                                          : CGRectMake(width / 2 - 106, controlsY + 4, 48, 48);
-        self.playButton.frame = skips ? CGRectMake((width - 64) / 2, controlsY - 4, 64, 64)
-                                      : CGRectMake((width - 60) / 2, controlsY - 4, 60, 60);
-        self.nextButton.frame = skips ? CGRectMake(width * 0.70 - 24, controlsY + 4, 48, 48)
-                                      : CGRectMake(width / 2 + 58, controlsY + 4, 48, 48);
-        self.fastForwardButton.frame = skips ? CGRectMake(width * 0.90 - 22, controlsY + 4, 44, 44) : CGRectZero;
-        self.volumeView.frame = CGRectMake(24, height - 24, width - 48, 23);
-        self.headingLabel.frame = CGRectMake(60, 14, width - 120, 18);
-        self.closeButton.frame = CGRectMake(4, 2, 44, 44);
-        self.timerButton.frame = CGRectMake(width - 92, 2, 44, 44);
-        self.queueButton.frame = CGRectMake(width - 48, 2, 44, 44);
-        return;
-    }
     UIApplication *application = [UIApplication sharedApplication];
     CGFloat statusInset = GLUsesModernAppearance() && !application.statusBarHidden ? application.statusBarFrame.size.height : 0;
+    self.classicHeader.frame = CGRectMake(0, statusInset, width, 44);
+    self.classicHeaderGradient.frame = self.classicHeader.bounds;
+    UIView *headerEdge = [self.classicHeader viewWithTag:9001];
+    headerEdge.frame = CGRectMake(0, 43, width, 1);
     CGFloat artTop = statusInset + 44;
     CGFloat side = 20;
     CGFloat secondaryY = height - 66;
-    CGFloat controlsY = secondaryY - 64 - 18;
-    CGFloat scrubY = controlsY - 80;
-    CGFloat titleY = scrubY - 60;
-    CGFloat artSize = MIN(MIN(width - 96, (height - statusInset) * 0.40), titleY - artTop - 18);
+    CGFloat controlsY = secondaryY - 64 - 12;
+    CGFloat scrubY = controlsY - 72;
+    CGFloat titleY = scrubY - 56;
+    CGFloat artSize = MIN(MIN(width - 96, (height - statusInset) * 0.42), titleY - artTop - 10);
     self.art.frame = CGRectMake((width - artSize) / 2, artTop, artSize, artSize);
     self.artShadow.frame = self.art.frame;
     self.artShadow.shadowPath = [UIBezierPath bezierPathWithRoundedRect:CGRectMake(0, 0, artSize, artSize)
                                                                cornerRadius:6].CGPath;
     self.titleLabel.frame = CGRectMake(side, titleY, width - side * 2, 24);
-    self.artistButton.frame = CGRectMake(side, titleY + 27, (width - side * 2 - 12) / 2, 20);
-    self.albumButton.frame = CGRectMake(width / 2 + 6, titleY + 27, (width - side * 2 - 12) / 2, 20);
+    self.artistButton.frame = CGRectMake(side, titleY + 22, (width - side * 2 - 12) / 2, 20);
+    self.albumButton.frame = CGRectMake(width / 2 + 6, titleY + 22, (width - side * 2 - 12) / 2, 20);
     self.scrubber.frame = CGRectMake(side, scrubY, width - side * 2, 24);
     self.elapsedLabel.frame = CGRectMake(side, scrubY + 24, 80, 16);
     self.remainingLabel.frame = CGRectMake(width - side - 80, scrubY + 24, 80, 16);
@@ -278,18 +266,28 @@
                                   : CGRectMake(width / 2 + 58, controlsY + 4, 48, 48);
     self.fastForwardButton.frame = skips ? CGRectMake(width * 0.90 - 22, controlsY + 4, 44, 48) : CGRectZero;
     self.fastForwardButton.hidden = !skips;
-    self.volumeView.frame = CGRectZero;
-    self.volumeView.hidden = YES;
+    BOOL modern = GLUsesModernAppearance();
+    self.classicBackdropTint.hidden = modern;
     self.playButton.backgroundColor = [UIColor clearColor];
+    [self.playButton setBackgroundImage:nil forState:UIControlStateNormal];
+    [self.playButton setBackgroundImage:nil forState:UIControlStateHighlighted];
     self.playButton.layer.cornerRadius = 0;
+    self.playButton.layer.borderWidth = 0;
+    self.playButton.layer.shadowOpacity = 0;
     self.playButton.clipsToBounds = NO;
+    NSArray *transportButtons = @[ self.previousButton, self.nextButton, self.rewindButton, self.fastForwardButton ];
+    for (UIButton *button in transportButtons) {
+        button.backgroundColor = [UIColor clearColor];
+        button.layer.cornerRadius = 0;
+        button.layer.borderWidth = 0;
+        button.layer.shadowOpacity = 0;
+    }
     self.shuffleButton.frame = CGRectMake(width * 0.10 - 22, secondaryY, 44, 44);
     self.queueButton.frame = CGRectMake(width * 0.30 - 22, secondaryY, 44, 44);
     self.heartButton.frame = CGRectMake(width * 0.50 - 22, secondaryY, 44, 44);
     self.repeatButton.frame = CGRectMake(width * 0.70 - 22, secondaryY, 44, 44);
     self.moreButton.frame = CGRectMake(width * 0.90 - 22, secondaryY, 44, 44);
-    self.timerButton.frame = CGRectZero;
-    self.headingLabel.frame = CGRectMake(56, statusInset + 14, width - 148, 18);
+    self.headingLabel.frame = CGRectMake(60, statusInset + 13, width - 120, 18);
     self.closeButton.frame = CGRectMake(4, statusInset + 2, 44, 44);
 }
 
@@ -312,18 +310,26 @@
 - (void)applyTheme {
     self.view.backgroundColor = GLBackgroundColor();
     self.background.backgroundColor = GLBackgroundColor();
-    if (GLUsesModernAppearance()) self.background.image = nil;
-    self.headingLabel.textColor = GLSecondaryTextColor();
+    BOOL modern = GLUsesModernAppearance();
+    if (modern) self.background.image = nil;
+    self.classicHeader.hidden = modern;
+    self.classicHeader.backgroundColor = [UIColor clearColor];
+    UIView *headerEdge = [self.classicHeader viewWithTag:9001];
+    headerEdge.backgroundColor = [UIColor colorWithWhite:1 alpha:0.18];
+    self.headingLabel.textColor = modern ? GLSecondaryTextColor() : GLTextColor();
     self.titleLabel.textColor = GLTextColor();
-    [self.artistButton setTitleColor:GLSecondaryTextColor() forState:UIControlStateNormal];
-    [self.albumButton setTitleColor:GLSecondaryTextColor() forState:UIControlStateNormal];
+    UIColor *metadataColor = modern ? GLSecondaryTextColor() : GLAccentColor();
+    [self.artistButton setTitleColor:metadataColor forState:UIControlStateNormal];
+    [self.albumButton setTitleColor:metadataColor forState:UIControlStateNormal];
+    self.artistButton.titleLabel.font = GLPlayerFont(modern ? 13 : 14, NO);
+    self.albumButton.titleLabel.font = GLPlayerFont(modern ? 13 : 14, NO);
     [self.scrubber setThumbImage:GLThumbImage(12, GLTextColor()) forState:UIControlStateNormal];
     [self.scrubber setThumbImage:GLThumbImage(16, GLTextColor()) forState:UIControlStateHighlighted];
-    [self.scrubber setMinimumTrackImage:GLBarImage(GLAccentColor()) forState:UIControlStateNormal];
+    [self.scrubber setMinimumTrackImage:GLBarImage(GLPlayerAccentColor()) forState:UIControlStateNormal];
     UIColor *trackColor = GLUsesDarkAppearance() ? [UIColor colorWithWhite:1 alpha:0.25]
                                                   : [UIColor colorWithWhite:0 alpha:0.16];
     [self.scrubber setMaximumTrackImage:GLBarImage(trackColor) forState:UIControlStateNormal];
-    self.playButton.backgroundColor = [UIColor clearColor];
+    [self layoutPlayer];
     [self update];
 }
 
@@ -347,23 +353,23 @@
     self.titleLabel.text = track.title;
     [self.artistButton setTitle:track.displayAlbumArtist forState:UIControlStateNormal];
     [self.albumButton setTitle:track.displayAlbum forState:UIControlStateNormal];
-    [self.playButton setImage:GLIconImage(playback.playing ? GLIconPause : GLIconPlay, 40, GLTextColor())
+    CGFloat playGlyphSize = GLUsesModernAppearance() ? 40 : 42;
+    [self.playButton setImage:GLIconImage(playback.playing ? GLIconPause : GLIconPlay, playGlyphSize, GLTextColor())
                      forState:UIControlStateNormal];
     [self.rewindButton setImage:GLIconImage(GLIconSeekBack, 22, GLTextColor()) forState:UIControlStateNormal];
     [self.fastForwardButton setImage:GLIconImage(GLIconSeekForward, 22, GLTextColor()) forState:UIControlStateNormal];
     self.playButton.accessibilityLabel = playback.playing ? @"Pause" : @"Play";
-    UIColor *off = GLSecondaryTextColor();
-    [self.shuffleButton setImage:GLIconImage(GLIconShuffle, 20, playback.shuffle ? GLAccentColor() : off)
+    UIColor *off = GLUsesModernAppearance() ? GLSecondaryTextColor() : [UIColor colorWithWhite:1 alpha:0.48];
+    UIColor *accent = GLPlayerAccentColor();
+    [self.shuffleButton setImage:GLIconImage(GLIconShuffle, 20, playback.shuffle ? accent : off)
                         forState:UIControlStateNormal];
     self.shuffleButton.accessibilityLabel = playback.shuffle ? @"Shuffle on" : @"Shuffle off";
     GLIcon repeatIcon = playback.repeat == GLRepeatOne ? GLIconRepeatOne : GLIconRepeat;
-    [self.repeatButton setImage:GLIconImage(repeatIcon, 20, playback.repeat != GLRepeatOff ? GLAccentColor() : off)
+    [self.repeatButton setImage:GLIconImage(repeatIcon, 20, playback.repeat != GLRepeatOff ? accent : off)
                        forState:UIControlStateNormal];
     self.repeatButton.accessibilityLabel = playback.repeat == GLRepeatOff ? @"Repeat off" :
         (playback.repeat == GLRepeatOne ? @"Repeat one" : @"Repeat all");
     BOOL sleeping = playback.sleepDate || playback.sleepAtEndOfTrack;
-    [self.timerButton setImage:GLIconImage(GLIconTimer, 20, sleeping ? GLAccentColor() : off)
-                      forState:UIControlStateNormal];
     if (![self.artKey isEqualToString:track.albumKey]) {
         self.artKey = track.albumKey;
         [[GLImageLoader shared] showArtOfAlbum:track.albumKey path:track.path points:240 inLayer:self.art];
@@ -377,7 +383,7 @@
             }];
         }
     }
-    [self.moreButton setImage:GLIconImage(GLIconMore, 24, sleeping ? GLAccentColor() : GLSecondaryTextColor())
+    [self.moreButton setImage:GLIconImage(GLIconMore, 24, sleeping ? accent : off)
                      forState:UIControlStateNormal];
     if (![self.favoritePath isEqualToString:track.path]) {
         self.favoritePath = track.path;
@@ -407,20 +413,21 @@
 
 - (void)updateFavoriteButton {
     BOOL favorite = [self isCurrentTrackFavorite];
-    [self.heartButton setImage:GLIconImage(GLIconHeart, 22, favorite ? GLAccentColor() : GLSecondaryTextColor())
+    UIColor *off = GLUsesModernAppearance() ? GLSecondaryTextColor() : [UIColor colorWithWhite:1 alpha:0.48];
+    [self.heartButton setImage:GLIconImage(GLIconHeart, 22, favorite ? GLPlayerAccentColor() : off)
                       forState:UIControlStateNormal];
     self.heartButton.accessibilityLabel = favorite ? @"Remove from Favorites" : @"Add to Favorites";
 }
 
 - (void)updateTime {
     GLPlayback *playback = [GLPlayback shared];
-    if (!GLUsesModernAppearance() && playback.sleepAtEndOfTrack) {
+    if (playback.sleepAtEndOfTrack) {
         self.headingLabel.text = @"SLEEP AT THE END OF THE TRACK";
-    } else if (!GLUsesModernAppearance() && playback.sleepDate) {
+    } else if (playback.sleepDate) {
         long minutes = lround(ceil([playback.sleepDate timeIntervalSinceNow] / 60));
         self.headingLabel.text = [NSString stringWithFormat:@"SLEEP IN %ld MIN", MAX(1L, minutes)];
     } else {
-        self.headingLabel.text = GLUsesModernAppearance() ? @"NOW PLAYING" : nil;
+        self.headingLabel.text = @"NOW PLAYING";
     }
     if (self.scrubbing) return;
     double duration = playback.duration;

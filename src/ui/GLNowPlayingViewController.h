@@ -1,6 +1,6 @@
-// Now Playing exposes the same playback actions on both OS paths. Modern iOS
-// uses a quiet solid background and secondary action row; iOS 5 keeps the
-// artwork backdrop, system volume slider, and legacy control layout.
+// Now Playing uses the same responsive control layout on both OS paths.
+// Modern iOS uses a quiet solid background; iOS 5 keeps the artwork backdrop
+// and classic UIKit styling.
 
 #import <UIKit/UIKit.h>
 

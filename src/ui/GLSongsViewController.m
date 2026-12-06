@@ -28,6 +28,20 @@
     CGFloat searchHeight = searchBar.bounds.size.height;
     UIView *header = [[UIView alloc] initWithFrame:CGRectMake(0, 0, width, searchHeight)];
     header.backgroundColor = GLBackgroundColor();
+    BOOL modern = GLUsesModernAppearance();
+    if (!modern) {
+        // Draw the classic chrome across the whole row, including behind Shuffle.
+        UIToolbar *chrome = [[UIToolbar alloc] initWithFrame:header.bounds];
+        chrome.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+        chrome.barStyle = searchBar.barStyle;
+        chrome.tintColor = GLBarColor();
+        chrome.userInteractionEnabled = NO;
+        [header addSubview:chrome];
+
+        UIGraphicsBeginImageContextWithOptions(CGSizeMake(1, 1), NO, 0);
+        searchBar.backgroundImage = UIGraphicsGetImageFromCurrentImageContext();
+        UIGraphicsEndImageContext();
+    }
     CGFloat searchWidth = self.searchExpanded ? width - 24 : width - 124;
     searchBar.frame = CGRectMake(12, 0, searchWidth, searchHeight);
     [header addSubview:searchBar];
@@ -38,12 +52,16 @@
     }
     self.shuffleButton.frame = self.searchExpanded ? CGRectZero : CGRectMake(width - 104, (searchHeight - 32) / 2, 92, 32);
     self.shuffleButton.hidden = self.searchExpanded;
-    self.shuffleButton.backgroundColor = GLAccentColor();
-    self.shuffleButton.layer.cornerRadius = 16;
+    self.shuffleButton.backgroundColor = modern ? GLAccentColor() : GLSurfaceColor();
+    self.shuffleButton.layer.cornerRadius = modern ? 16 : 6;
+    self.shuffleButton.layer.borderWidth = modern ? 0 : 1;
+    self.shuffleButton.layer.borderColor = GLSeparatorColor().CGColor;
     self.shuffleButton.titleLabel.font = GLBoldFont(12);
     [self.shuffleButton setTitle:@"Shuffle" forState:UIControlStateNormal];
-    [self.shuffleButton setTitleColor:GLBackgroundColor() forState:UIControlStateNormal];
-    [self.shuffleButton setImage:GLIconImage(GLIconShuffle, 15, GLBackgroundColor()) forState:UIControlStateNormal];
+    UIColor *shuffleColor = modern ? GLBackgroundColor() : GLTextColor();
+    [self.shuffleButton setTitleColor:shuffleColor forState:UIControlStateNormal];
+    UIColor *shuffleIconColor = modern ? shuffleColor : GLAccentColor();
+    [self.shuffleButton setImage:GLIconImage(GLIconShuffle, 15, shuffleIconColor) forState:UIControlStateNormal];
     self.shuffleButton.imageEdgeInsets = UIEdgeInsetsMake(0, -5, 0, 3);
     self.shuffleButton.accessibilityLabel = @"Shuffle all songs";
     [header addSubview:self.shuffleButton];

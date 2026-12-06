@@ -64,7 +64,7 @@ UIColor *GLSecondaryTextColor(void) {
 }
 
 UIColor *GLAccentColor(void) {
-    // The classic system blue used throughout Apple's flat iOS 7 design.
+    // Keep the blue accent consistent while each OS uses its own control styling.
     return GLColor(0x007aff);
 }
 
@@ -81,7 +81,6 @@ void GLStyleSearchBar(UISearchBar *searchBar) {
         searchBar.keyboardAppearance = GLUsesDarkAppearance() ? UIKeyboardAppearanceDark : UIKeyboardAppearanceDefault;
     } else {
         searchBar.barStyle = GLUsesDarkAppearance() ? UIBarStyleBlack : UIBarStyleDefault;
-        searchBar.keyboardAppearance = GLUsesDarkAppearance() ? UIKeyboardAppearanceDark : UIKeyboardAppearanceDefault;
         searchBar.tintColor = GLBarColor();
     }
 }
@@ -124,11 +123,6 @@ void GLApplyTheme(void) {
         [[UIApplication sharedApplication] setStatusBarStyle:dark ? UIStatusBarStyleLightContent : UIStatusBarStyleDefault
                                                     animated:NO];
     } else {
-        UIBarStyle style = dark ? UIBarStyleBlack : UIBarStyleDefault;
-        navigation.barStyle = style;
-        toolbar.barStyle = style;
-        tabBar.barStyle = style;
-        search.barStyle = style;
         navigation.tintColor = bar;
         toolbar.tintColor = bar;
         tabBar.tintColor = bar;
