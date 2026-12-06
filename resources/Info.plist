@@ -33,6 +33,8 @@
     </array>
     <key>CFBundleExecutable</key>
     <string>ReplayMusic</string>
+    <key>CFBundleIconFile</key>
+    <string>Icon.png</string>
     <key>CFBundleIconFiles</key>
     <array>
         <string>Icon.png</string>

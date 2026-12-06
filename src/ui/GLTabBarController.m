@@ -3,6 +3,7 @@
 #import "GLNavigationController.h"
 #import "GLNowPlayingViewController.h"
 #import "GLPlayback.h"
+#import "GLTheme.h"
 
 @interface GLTabBarController ()
 @property (nonatomic, strong) GLMiniPlayer *miniPlayer;
@@ -12,6 +13,7 @@
 
 - (void)viewDidLoad {
     [super viewDidLoad];
+    self.view.backgroundColor = GLBackgroundColor();
     self.miniPlayer = [[GLMiniPlayer alloc] initWithFrame:CGRectMake(0, 0, 320, [GLMiniPlayer height])];
     __weak GLTabBarController *weakSelf = self;
     self.miniPlayer.onOpen = ^{ [weakSelf showPlayer]; };
