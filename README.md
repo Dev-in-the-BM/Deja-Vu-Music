@@ -25,11 +25,11 @@ This is how Groovelet currently looks on the iPhone 5c:
 <table>
 <tr>
 <td width="33%" valign="top">
-<img src="assets/screenshots/playlists.png" alt="Deja Vu Music Playlists screen with a search field, user and automatic playlists, mini player, and tab bar">
+<img src="assets/screenshots/playlists-view.png" alt="Deja Vu Music Playlists screen with a search field, user and automatic playlists, mini player, and tab bar">
 <p align="center"><i>Playlists</i></p>
 </td>
 <td width="33%" valign="top">
-<img src="assets/screenshots/songs.png" alt="Deja Vu Music Songs screen with search and Shuffle controls, alphabetical index, song rows, mini player, and tab bar">
+<img src="assets/screenshots/songs-view.png" alt="Deja Vu Music Songs screen with search and Shuffle controls, alphabetical index, song rows, mini player, and tab bar">
 <p align="center"><i>Songs</i></p>
 </td>
 <td width="33%" valign="top">
