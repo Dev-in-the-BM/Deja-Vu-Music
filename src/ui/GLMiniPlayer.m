@@ -24,7 +24,7 @@
 
 - (instancetype)initWithFrame:(CGRect)frame {
     if ((self = [super initWithFrame:frame])) {
-        self.backgroundColor = GLUsesModernAppearance() ? GLBarColor() : [UIColor colorWithWhite:0.1 alpha:1];
+        self.backgroundColor = GLBarColor();
         _separator = [CALayer layer];
         _separator.frame = CGRectMake(0, 0, frame.size.width, 1);
         _separator.backgroundColor = GLSeparatorColor().CGColor;
@@ -93,7 +93,7 @@
 }
 
 - (void)applyTheme {
-    self.backgroundColor = GLUsesModernAppearance() ? GLBarColor() : [UIColor colorWithWhite:0.1 alpha:1];
+    self.backgroundColor = GLBarColor();
     self.separator.backgroundColor = GLSeparatorColor().CGColor;
     self.progress.backgroundColor = GLAccentColor().CGColor;
     self.title.textColor = GLTextColor();

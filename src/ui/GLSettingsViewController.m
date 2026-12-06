@@ -18,9 +18,9 @@ typedef NS_ENUM(NSInteger, GLSettingsSection) {
     GLSectionCount,
 };
 
-static NSInteger GLAppearanceSection(void) { return GLUsesModernAppearance() ? 2 : NSNotFound; }
-static NSInteger GLLibrarySection(void) { return GLUsesModernAppearance() ? 3 : 2; }
-static NSInteger GLAboutSection(void) { return GLUsesModernAppearance() ? 4 : 3; }
+static NSInteger GLAppearanceSection(void) { return 2; }
+static NSInteger GLLibrarySection(void) { return 3; }
+static NSInteger GLAboutSection(void) { return 4; }
 
 @interface GLMusicFoldersViewController : UITableViewController
 @property (nonatomic, strong) NSArray *folders;
@@ -228,19 +228,17 @@ static NSInteger GLAboutSection(void) { return GLUsesModernAppearance() ? 4 : 3;
 }
 
 - (NSInteger)numberOfSectionsInTableView:(UITableView *)tableView {
-    return GLSectionCount + (GLUsesModernAppearance() ? 1 : 0);
+    return GLSectionCount + 1;
 }
 
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section {
-    if (section == GLSectionSound) return GLUsesModernAppearance() ? 2 : 1;
-    if (section == GLSectionNavigation || (GLUsesModernAppearance() && section == GLAppearanceSection())) return 1;
+    if (section == GLSectionSound) return 2;
+    if (section == GLSectionNavigation || section == GLAppearanceSection()) return 1;
     return 3;
 }
 
 - (NSString *)tableView:(UITableView *)tableView titleForHeaderInSection:(NSInteger)section {
-    NSArray *sections = GLUsesModernAppearance()
-        ? @[ @"Sound", @"Navigation", @"Appearance", @"Library", @"About" ]
-        : @[ @"Sound", @"Navigation", @"Library", @"About" ];
+    NSArray *sections = @[ @"Sound", @"Navigation", @"Appearance", @"Library", @"About" ];
     return sections[section];
 }
 
@@ -307,7 +305,7 @@ static NSInteger GLAboutSection(void) { return GLUsesModernAppearance() ? 4 : 3;
         cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
         return cell;
     }
-    if (GLUsesModernAppearance() && indexPath.section == GLAppearanceSection()) {
+    if (indexPath.section == GLAppearanceSection()) {
         UITableViewCell *cell = [self cellWithTitle:@"Appearance"
                                              detail:GLCurrentThemeStyle() == GLThemeStyleDark ? @"Dark" : @"Light"];
         cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
@@ -367,7 +365,7 @@ static NSInteger GLAboutSection(void) { return GLUsesModernAppearance() ? 4 : 3;
     [tableView deselectRowAtIndexPath:indexPath animated:YES];
     if (indexPath.section == GLSectionNavigation) {
         [self.navigationController pushViewController:[GLTabBarSettingsViewController new] animated:YES];
-    } else if (GLUsesModernAppearance() && indexPath.section == GLAppearanceSection()) {
+    } else if (indexPath.section == GLAppearanceSection()) {
         GLShowChoice(self, @"Appearance", @[@"Light", @"Dark", @"Cancel"], -1, 2, ^(NSInteger choice) {
             if (choice == 0) GLSetThemeStyle(GLThemeStyleLight);
             else if (choice == 1) GLSetThemeStyle(GLThemeStyleDark);

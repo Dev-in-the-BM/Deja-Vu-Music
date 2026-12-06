@@ -180,7 +180,7 @@
     self.timerButton.hidden = modern;
     self.queueButton.hidden = NO;
     self.moreButton.hidden = !modern;
-    self.heartButton.hidden = !modern;
+    self.heartButton.hidden = NO;
     self.volumeView.hidden = modern;
     if (modern) {
         self.volumeView.showsVolumeSlider = NO;
@@ -226,16 +226,23 @@
         self.scrubber.frame = CGRectMake(20, 314, width - 40, 24);
         self.elapsedLabel.frame = CGRectMake(20, 338, 80, 14);
         self.remainingLabel.frame = CGRectMake(width - 100, 338, 80, 14);
-        self.shuffleButton.frame = CGRectMake(14, 364, 44, 44);
-        self.previousButton.frame = CGRectMake(72, 360, 52, 52);
-        self.rewindButton.frame = CGRectZero;
-        self.rewindButton.hidden = YES;
-        self.playButton.frame = CGRectMake((width - 60) / 2, 356, 60, 60);
-        self.fastForwardButton.frame = CGRectZero;
-        self.fastForwardButton.hidden = YES;
-        self.nextButton.frame = CGRectMake(width - 124, 360, 52, 52);
-        self.repeatButton.frame = CGRectMake(width - 58, 364, 44, 44);
-        self.volumeView.frame = CGRectMake(24, 420, width - 48, 23);
+        BOOL skips = [GLSettings shared].showsSevenSecondSkipButtons;
+        CGFloat controlsY = height - 74;
+        CGFloat secondaryY = controlsY - 52;
+        self.shuffleButton.frame = CGRectMake(width * 0.25 - 22, secondaryY, 44, 44);
+        self.heartButton.frame = CGRectMake(width * 0.5 - 22, secondaryY, 44, 44);
+        self.repeatButton.frame = CGRectMake(width * 0.75 - 22, secondaryY, 44, 44);
+        self.rewindButton.hidden = !skips;
+        self.fastForwardButton.hidden = !skips;
+        self.rewindButton.frame = skips ? CGRectMake(width * 0.10 - 22, controlsY + 4, 44, 44) : CGRectZero;
+        self.previousButton.frame = skips ? CGRectMake(width * 0.30 - 24, controlsY + 4, 48, 48)
+                                          : CGRectMake(width / 2 - 106, controlsY + 4, 48, 48);
+        self.playButton.frame = skips ? CGRectMake((width - 64) / 2, controlsY - 4, 64, 64)
+                                      : CGRectMake((width - 60) / 2, controlsY - 4, 60, 60);
+        self.nextButton.frame = skips ? CGRectMake(width * 0.70 - 24, controlsY + 4, 48, 48)
+                                      : CGRectMake(width / 2 + 58, controlsY + 4, 48, 48);
+        self.fastForwardButton.frame = skips ? CGRectMake(width * 0.90 - 22, controlsY + 4, 44, 44) : CGRectZero;
+        self.volumeView.frame = CGRectMake(24, height - 24, width - 48, 23);
         self.headingLabel.frame = CGRectMake(60, 14, width - 120, 18);
         self.closeButton.frame = CGRectMake(4, 2, 44, 44);
         self.timerButton.frame = CGRectMake(width - 92, 2, 44, 44);
@@ -261,7 +268,7 @@
     self.scrubber.frame = CGRectMake(side, scrubY, width - side * 2, 24);
     self.elapsedLabel.frame = CGRectMake(side, scrubY + 24, 80, 16);
     self.remainingLabel.frame = CGRectMake(width - side - 80, scrubY + 24, 80, 16);
-    BOOL skips = GLUsesModernAppearance() && [GLSettings shared].showsSevenSecondSkipButtons;
+    BOOL skips = [GLSettings shared].showsSevenSecondSkipButtons;
     self.rewindButton.frame = skips ? CGRectMake(width * 0.10 - 22, controlsY + 4, 44, 48) : CGRectZero;
     self.rewindButton.hidden = !skips;
     self.previousButton.frame = skips ? CGRectMake(width * 0.30 - 24, controlsY + 4, 48, 48)

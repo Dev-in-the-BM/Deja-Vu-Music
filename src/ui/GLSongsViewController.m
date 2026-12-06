@@ -99,7 +99,7 @@
 - (void)configureCell:(GLTrackCell *)cell forItem:(GLTrack *)track {
     cell.titleLabel.text = track.title;
     cell.subtitleLabel.text = track.displayArtist;
-    cell.timeLabel.text = GLUsesModernAppearance() ? nil : GLTimeText(track.duration);
+    cell.timeLabel.text = GLTimeText(track.duration);
     cell.current = [[GLPlayback shared].currentTrack.path isEqualToString:track.path];
     [[GLImageLoader shared] showArtOfAlbum:track.albumKey path:track.path points:[GLTrackCell artSize] inLayer:cell.artLayer];
 }

@@ -90,7 +90,7 @@ void GLShowTextPrompt(UIViewController *presenter, NSString *title, NSString *pl
             field.placeholder = placeholder;
             field.text = initialText;
             field.autocapitalizationType = UITextAutocapitalizationTypeWords;
-            if (GLUsesModernAppearance()) field.keyboardAppearance = UIKeyboardAppearanceDark;
+            field.keyboardAppearance = GLUsesDarkAppearance() ? UIKeyboardAppearanceDark : UIKeyboardAppearanceDefault;
         }];
         [alert addAction:GLCreateAlertAction(@"Cancel", UIAlertActionStyleCancel, nil)];
         [alert addAction:GLCreateAlertAction(@"Save", UIAlertActionStyleDefault, ^(id action) {

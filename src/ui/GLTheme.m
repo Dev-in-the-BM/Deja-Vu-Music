@@ -13,16 +13,17 @@ BOOL GLUsesModernAppearance(void) {
 }
 
 GLThemeStyle GLCurrentThemeStyle(void) {
-    NSInteger style = [[NSUserDefaults standardUserDefaults] integerForKey:GLThemeStyleKey];
+    NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+    if (![defaults objectForKey:GLThemeStyleKey] && !GLUsesModernAppearance()) return GLThemeStyleDark;
+    NSInteger style = [defaults integerForKey:GLThemeStyleKey];
     return style == GLThemeStyleDark ? GLThemeStyleDark : GLThemeStyleLight;
 }
 
 BOOL GLUsesDarkAppearance(void) {
-    return !GLUsesModernAppearance() || GLCurrentThemeStyle() == GLThemeStyleDark;
+    return GLCurrentThemeStyle() == GLThemeStyleDark;
 }
 
 void GLSetThemeStyle(GLThemeStyle style) {
-    if (!GLUsesModernAppearance()) return;
     if (style != GLThemeStyleDark) style = GLThemeStyleLight;
     NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
     if ([defaults integerForKey:GLThemeStyleKey] == style &&
@@ -33,32 +34,32 @@ void GLSetThemeStyle(GLThemeStyle style) {
 }
 
 UIColor *GLBackgroundColor(void) {
-    if (!GLUsesModernAppearance()) return GLColor(0x111111);
+    if (!GLUsesModernAppearance()) return GLUsesDarkAppearance() ? GLColor(0x111111) : GLColor(0xf5f1ec);
     return GLUsesDarkAppearance() ? GLColor(0x111319) : GLColor(0xffffff);
 }
 
 UIColor *GLSurfaceColor(void) {
-    if (!GLUsesModernAppearance()) return GLColor(0x1c1c1c);
+    if (!GLUsesModernAppearance()) return GLUsesDarkAppearance() ? GLColor(0x1c1c1c) : GLColor(0xffffff);
     return GLUsesDarkAppearance() ? GLColor(0x1d2029) : GLColor(0xf6f6f8);
 }
 
 UIColor *GLBarColor(void) {
-    if (!GLUsesModernAppearance()) return GLColor(0x161616);
+    if (!GLUsesModernAppearance()) return GLUsesDarkAppearance() ? GLColor(0x161616) : GLColor(0xe8e8e8);
     return GLUsesDarkAppearance() ? GLColor(0x181a22) : GLColor(0xf8f8fa);
 }
 
 UIColor *GLSeparatorColor(void) {
-    if (!GLUsesModernAppearance()) return GLColor(0x262626);
+    if (!GLUsesModernAppearance()) return GLUsesDarkAppearance() ? GLColor(0x262626) : GLColor(0xd1d1d1);
     return GLUsesDarkAppearance() ? GLColor(0x2b2e39) : GLColor(0xd6d6dc);
 }
 
 UIColor *GLTextColor(void) {
-    if (!GLUsesModernAppearance()) return GLColor(0xf5f1ec);
+    if (!GLUsesModernAppearance()) return GLUsesDarkAppearance() ? GLColor(0xf5f1ec) : GLColor(0x1c1c1e);
     return GLUsesDarkAppearance() ? GLColor(0xf5f5f7) : GLColor(0x1c1c1e);
 }
 
 UIColor *GLSecondaryTextColor(void) {
-    if (!GLUsesModernAppearance()) return GLColor(0x8e8a86);
+    if (!GLUsesModernAppearance()) return GLUsesDarkAppearance() ? GLColor(0x8e8a86) : GLColor(0x6d6d72);
     return GLUsesDarkAppearance() ? GLColor(0x9da2af) : GLColor(0x6d6d72);
 }
 
@@ -79,7 +80,9 @@ void GLStyleSearchBar(UISearchBar *searchBar) {
         searchBar.barTintColor = GLBarColor();
         searchBar.keyboardAppearance = GLUsesDarkAppearance() ? UIKeyboardAppearanceDark : UIKeyboardAppearanceDefault;
     } else {
-        searchBar.tintColor = GLColor(0x161616);
+        searchBar.barStyle = GLUsesDarkAppearance() ? UIBarStyleBlack : UIBarStyleDefault;
+        searchBar.keyboardAppearance = GLUsesDarkAppearance() ? UIKeyboardAppearanceDark : UIKeyboardAppearanceDefault;
+        searchBar.tintColor = GLBarColor();
     }
 }
 
@@ -121,10 +124,17 @@ void GLApplyTheme(void) {
         [[UIApplication sharedApplication] setStatusBarStyle:dark ? UIStatusBarStyleLightContent : UIStatusBarStyleDefault
                                                     animated:NO];
     } else {
+        UIBarStyle style = dark ? UIBarStyleBlack : UIBarStyleDefault;
+        navigation.barStyle = style;
+        toolbar.barStyle = style;
+        tabBar.barStyle = style;
+        search.barStyle = style;
         navigation.tintColor = bar;
         toolbar.tintColor = bar;
         tabBar.tintColor = bar;
         search.tintColor = bar;
+        [[UIApplication sharedApplication] setStatusBarStyle:dark ? UIStatusBarStyleBlackOpaque : UIStatusBarStyleDefault
+                                                    animated:NO];
     }
     NSDictionary *titleAttributes;
     NSDictionary *itemAttributes;
@@ -160,7 +170,9 @@ void GLStyleTable(UITableView *table) {
     table.indicatorStyle = GLUsesDarkAppearance() ? UIScrollViewIndicatorStyleWhite : UIScrollViewIndicatorStyleDefault;
     if (GLUsesModernAppearance()) {
         if ([table respondsToSelector:@selector(setSeparatorInset:)]) table.separatorInset = UIEdgeInsetsMake(0, 16, 0, 0);
-        if ([table respondsToSelector:@selector(setSectionIndexColor:)]) table.sectionIndexColor = GLAccentColor();
+        if ([table respondsToSelector:@selector(setSectionIndexColor:)]) {
+            table.sectionIndexColor = [GLSecondaryTextColor() colorWithAlphaComponent:0.55];
+        }
         if ([table respondsToSelector:@selector(setSectionIndexBackgroundColor:)]) {
             table.sectionIndexBackgroundColor = [UIColor clearColor];
         }

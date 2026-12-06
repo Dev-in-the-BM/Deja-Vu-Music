@@ -1,7 +1,6 @@
-// Now Playing shares its layout and playback state across OS versions. Modern
-// iOS uses a quiet solid background, smaller artwork, primary transport
-// controls, and a secondary shuffle/queue/repeat row. The sleep timer is in
-// the top-right menu. iOS 5 keeps the artwork backdrop and full control row.
+// Now Playing exposes the same playback actions on both OS paths. Modern iOS
+// uses a quiet solid background and secondary action row; iOS 5 keeps the
+// artwork backdrop, system volume slider, and legacy control layout.
 
 #import <UIKit/UIKit.h>
 

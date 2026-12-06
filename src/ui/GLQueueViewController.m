@@ -33,24 +33,21 @@
     [self.presentingViewController dismissViewControllerAnimated:YES completion:nil];
 }
 
-// Section 0 is the current track. Section 1 holds the tracks after it.
+// Rows stay in queue order; playback advances the current marker through them.
 - (NSUInteger)queueIndexForIndexPath:(NSIndexPath *)path {
-    GLPlayQueue *queue = [GLPlayback shared].queue;
-    return path.section == 0 ? queue.index : queue.index + 1 + path.row;
+    return path.row;
 }
 
 - (NSInteger)numberOfSectionsInTableView:(UITableView *)tableView {
-    return 2;
+    return 1;
 }
 
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section {
-    GLPlayQueue *queue = [GLPlayback shared].queue;
-    if (queue.index == NSNotFound) return 0;
-    return section == 0 ? 1 : queue.entries.count - queue.index - 1;
+    return [GLPlayback shared].queue.entries.count;
 }
 
 - (UIView *)tableView:(UITableView *)tableView viewForHeaderInSection:(NSInteger)section {
-    NSString *title = section == 0 ? @"NOW PLAYING" : @"UP NEXT";
+    NSString *title = @"QUEUE";
     if (!GLUsesModernAppearance()) {
         UILabel *legacy = [[UILabel alloc] initWithFrame:CGRectMake(0, 0, tableView.bounds.size.width, 26)];
         legacy.autoresizingMask = UIViewAutoresizingFlexibleWidth;
@@ -93,7 +90,7 @@
     cell.plain = GLUsesModernAppearance();
     cell.titleLabel.text = track.title;
     cell.subtitleLabel.text = track.displayArtist;
-    cell.current = indexPath.section == 0;
+    cell.current = indexPath.row == [GLPlayback shared].queue.index;
     if (!GLUsesModernAppearance()) {
         [[GLImageLoader shared] showArtOfAlbum:track.albumKey path:track.path points:[GLTrackCell artSize] inLayer:cell.artLayer];
     }
@@ -101,22 +98,22 @@
 }
 
 - (BOOL)tableView:(UITableView *)tableView canEditRowAtIndexPath:(NSIndexPath *)indexPath {
-    return indexPath.section == 1;
+    return indexPath.row > [GLPlayback shared].queue.index;
 }
 
 - (BOOL)tableView:(UITableView *)tableView canMoveRowAtIndexPath:(NSIndexPath *)indexPath {
-    return indexPath.section == 1;
+    return indexPath.row > [GLPlayback shared].queue.index;
 }
 
 - (UITableViewCellEditingStyle)tableView:(UITableView *)tableView editingStyleForRowAtIndexPath:(NSIndexPath *)indexPath {
     if (GLUsesModernAppearance()) return UITableViewCellEditingStyleNone;
-    return indexPath.section == 1 ? UITableViewCellEditingStyleDelete : UITableViewCellEditingStyleNone;
+    return indexPath.row > [GLPlayback shared].queue.index ? UITableViewCellEditingStyleDelete : UITableViewCellEditingStyleNone;
 }
 
 - (void)longPress:(UILongPressGestureRecognizer *)gesture {
     if (gesture.state != UIGestureRecognizerStateBegan) return;
     NSIndexPath *path = [self.tableView indexPathForRowAtPoint:[gesture locationInView:self.tableView]];
-    if (!path || path.section != 1) return;
+    if (!path || path.row <= [GLPlayback shared].queue.index) return;
     GLPlayQueue *queue = [GLPlayback shared].queue;
     NSUInteger index = [self queueIndexForIndexPath:path];
     if (index >= queue.entries.count) return;
@@ -137,8 +134,13 @@
 
 - (NSIndexPath *)tableView:(UITableView *)tableView targetIndexPathForMoveFromRowAtIndexPath:(NSIndexPath *)source
        toProposedIndexPath:(NSIndexPath *)proposed {
-    // A track cannot move above the track that plays now.
-    return proposed.section == 0 ? [NSIndexPath indexPathForRow:0 inSection:1] : proposed;
+    // Keep the playing track and history fixed; upcoming tracks can be reordered below it.
+    GLPlayQueue *queue = [GLPlayback shared].queue;
+    NSUInteger firstUpcoming = queue.index + 1;
+    if (proposed.row < firstUpcoming) {
+        return [NSIndexPath indexPathForRow:(NSInteger)MIN(firstUpcoming, queue.entries.count - 1) inSection:0];
+    }
+    return proposed;
 }
 
 - (void)tableView:(UITableView *)tableView moveRowAtIndexPath:(NSIndexPath *)from toIndexPath:(NSIndexPath *)to {
@@ -161,7 +163,9 @@
 
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath {
     [tableView deselectRowAtIndexPath:indexPath animated:YES];
-    if (indexPath.section == 1) [[GLPlayback shared] playEntryAtIndex:[self queueIndexForIndexPath:indexPath]];
+    if (indexPath.row != [GLPlayback shared].queue.index) {
+        [[GLPlayback shared] playEntryAtIndex:[self queueIndexForIndexPath:indexPath]];
+    }
 }
 
 @end
