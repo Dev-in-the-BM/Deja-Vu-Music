@@ -7,6 +7,8 @@ Updated 2026-12-05.
 The app is now branded Deja Vu Music and bundles/packages as
 `quest.devinthebm.dejavu.music`. The new package replaces the earlier
 `quest.devinthebm.replaymusic` and `io.github.stivengjekaj.groovelet` packages.
+The README identifies this as a fork of Groovelet by Stiven Gjekaj and uses
+the original screenshots from `assets/screenshots/` with clear captions.
 The `groovelet://` and `replaymusic://` URL schemes remain available, and
 `dejavumusic://` is added. On first launch, saved appearance, skip-button,
 library-folder, and tab preferences are imported from the previous app domains.
@@ -104,5 +106,5 @@ smoke check after the compatibility changes. It does not cover the remaining
 iOS 10 checks below.
 
 Build and install instructions are in `docs/ios-5.1-backport.md`. The active
-compatibility checklist is in `TASKS.md`; existing device verification notes
-remain in `status.md` and `TODO.md`.
+compatibility checklist and current device verification notes are in
+`TASKS.md` and `STATUS.md`.

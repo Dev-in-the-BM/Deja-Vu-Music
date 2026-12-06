@@ -2,6 +2,8 @@
 
 ## Adaptive iOS 7–10 appearance while preserving iOS 5.1
 
+- [x] Identify Deja Vu Music as a Groovelet fork and credit original author
+  Stiven Gjekaj in the README.
 - [x] Add centralized Legacy (iOS 5–6) and Modern (iOS 7–10) appearance
   selection in `GLTheme`, including opaque dark bars, correct tint semantics,
   readable status content, and restrained table styling.
@@ -74,6 +76,4 @@
 
 ## Existing verification backlog
 
-See `TODO.md` and `status.md` for prior iOS 5/6 device checks that are still
-pending, including tab interactions, shuffle controls, audio routes, and
-imports from other apps.
+The remaining device checks are listed here and summarized in `STATUS.md`.

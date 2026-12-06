@@ -1,7 +1,9 @@
 # Project notes
 
-Deja Vu Music (formerly Groovelet and Replay Music in this codebase) is a native Objective-C
-music player for jailbroken, 32-bit iPhones and iPods. This checkout keeps the
+Deja Vu Music is a fork of [Groovelet](https://github.com/Stiven-Gjekaj/Groovelet/),
+originally created by Stiven Gjekaj; Replay Music was an intermediate name in
+this checkout. It is a native Objective-C music player for jailbroken, 32-bit
+iPhones and iPods. This checkout keeps the
 iOS 5.1 minimum while improving behavior on newer supported runtimes, including
 iOS 10. It installs as a system app under `/Applications`; package scripts use
 the device's jailbreak tools for signing and registration. Its bundle and
@@ -79,6 +81,6 @@ visual confirmation is pending. See
   Media access on iOS 10 jailbreaks that sandbox `/Applications` apps; confirm
   folder enumeration on-device after changing either path or entitlement.
 
-See `docs/architecture.md` for design details, `docs/decisions.md` for settled
-product choices, `docs/ios-5.1-backport.md` for build and install recovery, and
-`claude.progress.md` for historical implementation context.
+See `docs/architecture.md` for design details,
+`docs/ios-5.1-backport.md` for build and install recovery, `TASKS.md` for the
+active checklist, and `STATUS.md` for current device verification.

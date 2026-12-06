@@ -94,6 +94,6 @@ Songs header beside Search. Current package and device verification are tracked
 in [`STATUS.md`](../STATUS.md) and `TASKS.md`.
 
 The package and app outputs are under `build/`, which is ignored and can be
-regenerated. For prior compatibility fixes and investigation history, see
-[`claude.progress.md`](../claude.progress.md); for current verification state,
-see [`status.md`](../status.md).
+regenerated. For project architecture, see [`CLAUDE.md`](../CLAUDE.md); for
+current verification state, see [`STATUS.md`](../STATUS.md) and
+[`TASKS.md`](../TASKS.md).

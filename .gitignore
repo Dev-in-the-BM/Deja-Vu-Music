@@ -4,3 +4,6 @@ sdks/
 
 # Build output
 build/
+
+# Local device connection notes may contain private network details
+docs/iphone-ssh.md
