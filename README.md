@@ -39,6 +39,21 @@ This is how Groovelet currently looks on the iPhone 5c:
 </tr>
 </table>
 
+This is how Deja Vu Music looks on the iPod touch 3rd generation running iOS 5.1.1:
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<img src="assets/screenshots/ipod-artists.png" alt="Deja Vu Music Artists screen on iPod touch 3rd generation running iOS 5.1.1">
+<p align="center"><i>Artists</i></p>
+</td>
+<td width="50%" valign="top">
+<img src="assets/screenshots/ipod-folders.png" alt="Deja Vu Music Folders screen on iPod touch 3rd generation running iOS 5.1.1">
+<p align="center"><i>Folders</i></p>
+</td>
+</tr>
+</table>
+
 ---
 
 The current package targets armv7, with an iOS 5.1 minimum and compatibility

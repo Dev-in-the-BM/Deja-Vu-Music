@@ -251,8 +251,16 @@ static UIColor *GLPlayerAccentColor(void) {
     self.artShadow.shadowPath = [UIBezierPath bezierPathWithRoundedRect:CGRectMake(0, 0, artSize, artSize)
                                                                cornerRadius:6].CGPath;
     self.titleLabel.frame = CGRectMake(side, titleY, width - side * 2, 24);
-    self.artistButton.frame = CGRectMake(side, titleY + 22, (width - side * 2 - 12) / 2, 20);
-    self.albumButton.frame = CGRectMake(width / 2 + 6, titleY + 22, (width - side * 2 - 12) / 2, 20);
+    CGFloat metadataGap = 10;
+    CGFloat maxMetadataWidth = (width - side * 2 - metadataGap) / 2;
+    NSString *artist = [self.artistButton titleForState:UIControlStateNormal] ?: @"";
+    NSString *album = [self.albumButton titleForState:UIControlStateNormal] ?: @"";
+    CGFloat artistWidth = MIN(maxMetadataWidth, [artist sizeWithFont:self.artistButton.titleLabel.font].width + 4);
+    CGFloat albumWidth = MIN(maxMetadataWidth, [album sizeWithFont:self.albumButton.titleLabel.font].width + 4);
+    CGFloat metadataWidth = artistWidth + metadataGap + albumWidth;
+    CGFloat metadataX = (width - metadataWidth) / 2;
+    self.artistButton.frame = CGRectMake(metadataX, titleY + 22, artistWidth, 20);
+    self.albumButton.frame = CGRectMake(metadataX + artistWidth + metadataGap, titleY + 22, albumWidth, 20);
     self.scrubber.frame = CGRectMake(side, scrubY, width - side * 2, 24);
     self.elapsedLabel.frame = CGRectMake(side, scrubY + 24, 80, 16);
     self.remainingLabel.frame = CGRectMake(width - side - 80, scrubY + 24, 80, 16);
@@ -353,6 +361,7 @@ static UIColor *GLPlayerAccentColor(void) {
     self.titleLabel.text = track.title;
     [self.artistButton setTitle:track.displayAlbumArtist forState:UIControlStateNormal];
     [self.albumButton setTitle:track.displayAlbum forState:UIControlStateNormal];
+    [self layoutPlayer];
     CGFloat playGlyphSize = GLUsesModernAppearance() ? 40 : 42;
     [self.playButton setImage:GLIconImage(playback.playing ? GLIconPause : GLIconPlay, playGlyphSize, GLTextColor())
                      forState:UIControlStateNormal];
