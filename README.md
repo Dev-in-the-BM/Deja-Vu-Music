@@ -11,16 +11,6 @@ _Native UIKit, gapless, built for 32-bit devices_
 [![Release](https://img.shields.io/github/v/release/Dev-in-the-BM/Groovelet-iOs-5?style=for-the-badge&label=release&labelColor=f5f1ec&color=f5f1ec)](https://github.com/Dev-in-the-BM/Groovelet-iOs-5/releases/latest)
 [![Support the Groovelet dev](https://img.shields.io/badge/ko--fi-support_the_Groovelet_dev-ffb347?style=for-the-badge&logo=ko-fi&logoColor=111111)](https://ko-fi.com/stivengjekaj)
 
-<p align="center">
-  <a href="#overview"><b>Overview</b></a> |
-  <a href="#install"><b>Install</b></a> |
-  <a href="#put-music-on-the-phone"><b>Music</b></a> |
-  <a href="#build"><b>Build</b></a> |
-  <a href="docs/architecture.md"><b>Architecture</b></a> |
-  <a href="docs/ios-5.1-backport.md"><b>Build and Compatibility</b></a>
-</p>
-
-</div>
 
 ---
 
