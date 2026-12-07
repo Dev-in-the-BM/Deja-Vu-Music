@@ -84,3 +84,14 @@
 ## Existing verification backlog
 
 The remaining device checks are listed here and summarized in `STATUS.md`.
+
+
+## Cydia distribution
+
+- [x] Set up `Dev-in-the-BM/Cydia` as the Deja Vu Music Cydia repository.
+- [x] Publish Deja Vu Music 1.0.5 with the repository branding and icon.
+- [x] Generate flat indexes and `dists/stable/main/binary-iphoneos-arm/` indexes so Cydia can resolve the advertised `stable/main` distribution.
+- [x] Enable GitHub Pages with GitHub Actions, deploy the repository, and confirm the package appears in Cydia after refresh.
+- [x] Point the app README and app source links to the current repositories.
+- [ ] Include the corrected app `Homepage` metadata in the next package version; do not replace the existing 1.0.5 installer under the same version.
+- [ ] Check why pushes to `main` did not start the Pages workflow during setup; manual workflow dispatch deployed the current source successfully.

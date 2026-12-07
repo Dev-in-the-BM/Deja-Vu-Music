@@ -1,6 +1,6 @@
 # Current status
 
-Updated 2026-12-05.
+Updated 2026-12-06.
 
 ## Adaptive UI modernization
 
@@ -106,6 +106,14 @@ while the phone's music is under `/var/mobile/Media/Music`. `GLPaths` now uses
 apps in `/Applications`. This package change is built and installed; the owner
 still needs to confirm that the picker shows the shared folders and can add
 one. Broader iOS 10 playback, import, route, and upload checks remain pending.
+
+## Cydia repository
+
+The live Deja Vu Music Cydia source is `https://dev-in-the-bm.github.io/Cydia/`, published from the separate `Dev-in-the-BM/Cydia` repository. The repository contains the 1.0.5 `iphoneos-arm` package and is configured to deploy its generated `site/` through GitHub Pages Actions.
+
+The initial source showed no package in Cydia because the generator advertised `Suite: stable` and `Components: main` in `Release`, but only wrote package indexes at the source root. The standard path `dists/stable/main/binary-iphoneos-arm/Packages.bz2` therefore returned 404. The generator now writes both root indexes and the standard distribution indexes. The user confirmed Deja Vu Music appeared in Cydia after refreshing the source. The build and verification workflow passed, and the live `Release`, package indexes, and `.deb` download returned 200.
+
+The app README now points to the Cydia Pages URL. App source links and `packaging/control` use `https://github.com/Dev-in-the-BM/Deja-Vu-Music`; the existing 1.0.5 `.deb` still has its previous Homepage metadata, which only affects the details link. Keep the published 1.0.5 bytes unchanged and include the updated Homepage in a future version. Stock Cydia on older iOS may still need a TLS fix to connect to GitHub Pages.
 
 ## Device and build context
 

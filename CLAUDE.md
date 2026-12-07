@@ -57,6 +57,14 @@ Now Playing layout keeps the artist and album buttons close beneath the title.
   device checks separately and do not claim iOS 10 behavior is verified until
   it has been exercised on an iOS 10 device.
 
+## Cydia distribution
+
+- The app source repository is `Dev-in-the-BM/Deja-Vu-Music`; the package source is the separate `Dev-in-the-BM/Cydia` repository.
+- The Cydia source URL is `https://dev-in-the-bm.github.io/Cydia/`. `packaging/control` supplies the package metadata; `scripts/deb.sh` builds the `.deb`.
+- The Cydia repository generator publishes both flat root indexes and standard `dists/stable/main/binary-<architecture>/` indexes. Keep both layouts: Cydia may request the distribution path implied by the `Release` fields.
+- Publish packages with a new, higher Debian version and retain previous package files. Do not replace the bytes for a published version. The 1.0.5 installer retains its old `Homepage` field; the source control file now uses the current app repository URL for a future package build.
+- GitHub Pages requires modern TLS. Older stock Cydia clients may need a TLS fix or a newer APT client to fetch the source.
+
 ## Code map
 
 - `src/ui/GLAppDelegate.m`: app lifecycle, tabs, deep links, and imported files.
